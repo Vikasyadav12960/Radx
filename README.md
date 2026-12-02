@@ -8,6 +8,17 @@ RADx v0.1.0 exchanges binary-framed messages between explicitly addressed UDP en
 
 **Security status:** experimental plaintext. Anyone on the path can read traffic, and a sender can claim another node's ID. Use consenting peers and nonsensitive test messages.
 
+## Open the repository in VS Code
+
+On the development laptop, open PowerShell and run:
+
+```powershell
+Set-Location -LiteralPath 'C:\Users\Zexx\OneDrive\Desktop\radx'
+code .
+```
+
+Alternatively, in VS Code choose **File > Open Folder…** and select the `radx` folder containing `Cargo.toml`. Open **Source Control** (`Ctrl+Shift+G`) to view the local Git repository. Choose **Terminal > New Terminal** to run the commands below from the project root.
+
 ## Try a local exchange
 
 Build with `cargo build --release --locked`. Open two PowerShell terminals in the project directory. In the first, start a receiver with device ID 23.
