@@ -2,5 +2,7 @@
 name = "radx"
 version = "0.1.0"
 edition = "2024"
+description = "Offline peer-to-peer messaging over local network transports"
+license = "MIT"
 
 [dependencies]
