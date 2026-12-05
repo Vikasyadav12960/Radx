@@ -2,8 +2,6 @@
 
 **Radio-Assisted Decentralized Exchange**
 
-Communication Beyond Connectivity.
-
 RADx v0.1.0 exchanges binary-framed messages between explicitly addressed UDP endpoints. It runs offline using Rust's standard library. Once two devices have a local IP path, sending needs no account, SIM, internet service or central messaging server.
 
 **Security status:** experimental plaintext. Anyone on the path can read traffic, and a sender can claim another node's ID. Use consenting peers and nonsensitive test messages.
