@@ -10,14 +10,7 @@ RADx v0.1.0 exchanges binary-framed messages between explicitly addressed UDP en
 
 ## Open the repository in VS Code
 
-On the development laptop, open PowerShell and run:
-
-```powershell
-Set-Location -LiteralPath 'C:\Users\Zexx\OneDrive\Desktop\radx'
-code .
-```
-
-Alternatively, in VS Code choose **File > Open Folder…** and select the `radx` folder containing `Cargo.toml`. Open **Source Control** (`Ctrl+Shift+G`) to view the local Git repository. Choose **Terminal > New Terminal** to run the commands below from the project root.
+Clone this repository and open the folder containing `Cargo.toml` in VS Code. Run commands from that folder. Use `cargo test --locked` to check the protocol, UDP transport and CLI before building a release binary.
 
 ## Try a local exchange
 
@@ -58,7 +51,7 @@ To reply, start a listener for 17 on the first sender's Wi-Fi address and send t
 
 ## Windows build setup
 
-The reference build used Rust 1.100.1 on x86-64 Windows with the GNU toolchain. This checkout has a local rustup directory override. The manifest and lockfile have no third-party dependencies. Once a toolchain and its linker are installed, `cargo build --release --locked --offline` works without network access.
+The reference build used Rust 1.100.1 on x86-64 Windows with the GNU toolchain. Select the toolchain installed on your machine. The manifest and lockfile have no third-party dependencies. Once a toolchain and its linker are installed, `cargo build --release --locked --offline` works without network access.
 
 If Cargo is missing from the current PowerShell PATH, run:
 
