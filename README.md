@@ -99,3 +99,7 @@ cargo build --release
 ```
 
 The suite covers a wire fixture, malformed input, deterministic byte mutations, maximum-size datagrams, receive timeouts, duplicate filtering and separate CLI processes. Physical tests need a second participant and measured distance. [Protocol specification](docs/protocol.md) · [Roadmap and radio tests](docs/roadmap.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
+
+## Contributing
+
+Keep each commit focused on one logical change. Include the tests and documentation that explain that change in the same commit.
