@@ -1,0 +1,8 @@
+{
+  "appId": "com.radx.app",
+  "appName": "radx",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}

@@ -6,6 +6,13 @@ __pycache__/
 *.srl
 
 node_modules/
+app/node_modules/
+app/android/.gradle/
+app/android/.kotlin/
+app/android/build/
+app/android/local.properties
+*.jks
+*.keystore
 Thumbs.db
 .DS_Store
 *.log
