@@ -135,6 +135,8 @@
   .n-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
   .tick { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; color: var(--pine); font-weight: 600; }
   .tick b { width: 12px; height: 12px; border-radius: 50%; background: var(--pine); color: #fff; font-size: 8px; display: grid; place-items: center; }
+  .tick--warn { color: #8A5B12; }
+  .tick--warn b { background: #B07A1E; }
   .n-foot { display: flex; align-items: center; gap: 6px; margin-top: 7px; font-size: 10.5px; color: var(--ink-faint); }
 
   .state { font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 999px; }
@@ -142,6 +144,7 @@
   .state--sending { background: var(--accent-soft); color: var(--accent); }
   .state--sent { background: var(--accent-soft); color: var(--accent); }
   .state--delivered { background: var(--pine-soft); color: var(--pine); }
+  .state--unverified { background: #FBF3E4; color: #8A5B12; }
 
   .bubble { max-width: 88%; padding: 9px 11px; border-radius: 13px; font-size: 12.5px; line-height: 1.4; margin-bottom: 8px; }
   .bubble--me { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
@@ -230,7 +233,7 @@
   </div>
 
   <footer>
-    <span>Type in the organiser phone and press Broadcast. Then reply from the student phone.</span>
+    <span>Start session, scan the code, then broadcast. Both phones share one simulation state.</span>
     <span>Illustrative simulation of the pilot design.</span>
   </footer>
 </div>
@@ -241,10 +244,25 @@
     joined: false,
     dropped: false,
     seq: 0,
+    joinSeq: 0,
+    qrSeed: 11,
+    unsigned: false,
     notices: [],
     replies: [],
+    myReplies: [],
+    drafts: {},
     log: []
   };
+
+  function keepDraft(id) {
+    var el = document.getElementById(id);
+    if (el) state.drafts[id] = el.value;
+  }
+
+  function restoreDraft(id) {
+    var el = document.getElementById(id);
+    if (el && state.drafts[id]) el.value = state.drafts[id];
+  }
 
   function log(text, cls) {
     state.log.push({ text: text, cls: cls || '' });
@@ -259,8 +277,8 @@
     el.scrollTop = el.scrollHeight;
   }
 
-  function buildQr() {
-    var seed = 11, cells = [];
+  function buildQr(seed) {
+    var cells = [];
     function rnd() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
     for (var y = 0; y < 21; y++) {
       for (var x = 0; x < 21; x++) {
@@ -287,6 +305,7 @@
 
   function renderA() {
     var el = document.getElementById('screen-a');
+    keepDraft('notice-text');
 
     if (!state.session) {
       el.innerHTML =
@@ -304,7 +323,7 @@
       '<p class="sub">' + (state.joined ? '1 student verified' : 'Python workshop · Room 104') + '</p>';
 
     if (!state.joined) {
-      html += '<div class="qr">' + buildQr() + '</div>' +
+      html += '<div class="qr">' + buildQr(state.qrSeed) + '</div>' +
         '<p class="fp">7C:3A:B1:D9:4E:02</p>' +
         '<p class="hint" style="text-align:center">Students scan this once. It pins your key, so they can tell your notices apart.</p>';
       el.innerHTML = html;
@@ -313,6 +332,10 @@
 
     html += '<label class="hint" for="notice-text" style="display:block;margin-bottom:5px">New notice</label>' +
       '<textarea id="notice-text" rows="3" placeholder="Python workshop moved to Lab 2, second floor."></textarea>' +
+      '<label class="hint" style="display:flex;gap:6px;align-items:center;margin-top:7px">' +
+        '<input type="checkbox" id="unsigned"' + (state.unsigned ? ' checked' : '') + ' style="width:auto;margin:0;accent-color:#A84A28" />' +
+        'Send unsigned, to show how an unverified notice looks' +
+      '</label>' +
       '<div class="composer-row"><button class="btn btn--primary" id="broadcast" type="button">Broadcast to nearby</button></div>';
 
     html += '<div style="margin-top:14px">';
@@ -339,18 +362,31 @@
     }
 
     el.innerHTML = html;
+    restoreDraft('notice-text');
+
+    var uns = document.getElementById('unsigned');
+    if (uns) {
+      uns.onchange = function () {
+        state.unsigned = uns.checked;
+        log(state.unsigned
+          ? '<span class="warn">simulation</span> next notice will be sent without a signature'
+          : '<span class="dim">simulation</span> next notice will be signed again');
+      };
+    }
 
     var send = document.getElementById('broadcast');
     send.onclick = function () {
       var box = document.getElementById('notice-text');
       var text = box.value.trim();
       if (!text) { box.focus(); return; }
-      sendNotice(text);
+      state.drafts['notice-text'] = '';
+      sendNotice(text, state.unsigned);
     };
   }
 
   function renderB() {
     var el = document.getElementById('screen-b');
+    keepDraft('reply-text');
 
     if (!state.joined) {
       el.innerHTML =
@@ -368,18 +404,35 @@
       return;
     }
 
-    var html = '<h3 class="app">Feed</h3><p class="sub">Verified organiser</p>';
+    // Only notices that arrived while this phone was in the session. RADX does not
+    // replay older announcements to a late joiner, so the demo must not either.
+    var visible = state.notices.filter(function (n) { return n.seq > state.joinSeq; });
 
-    if (!state.notices.length) {
-      html += '<div class="empty">Joined. Waiting for the first notice.</div>';
+    var html = '<h3 class="app">Feed</h3>' +
+      '<p class="sub">' + (state.joined ? 'Session live · key pinned' : 'Not joined') + '</p>';
+
+    if (!visible.length) {
+      html += '<div class="empty">Waiting for the next notice.<br>Earlier ones are not replayed.</div>';
     } else {
-      state.notices.forEach(function (n) {
+      visible.forEach(function (n) {
         html += '<div class="notice">' +
-          '<div class="n-top"><span class="tick"><b>✓</b> Python workshop</span>' +
+          '<div class="n-top"><span class="tick' + (n.unsigned ? ' tick--warn' : '') + '"><b>' + (n.unsigned ? '!' : '✓') + '</b> ' +
+            (n.unsigned ? 'Unsigned sender' : 'Python workshop') + '</span>' +
           '<span class="state state--' + (n.acked ? 'delivered' : 'sent') + '">' + (n.acked ? 'received' : 'arriving') + '</span></div>' +
           '<p>' + esc(n.text) + '</p>' +
-          '<div class="n-foot">Signed by the key you scanned</div>' +
+          '<div class="n-foot">' + (n.unsigned
+            ? 'No key behind this notice. Treat it as a rumour.'
+            : 'Signed by the key you scanned') + '</div>' +
         '</div>';
+      });
+    }
+
+    if (state.myReplies.length) {
+      state.myReplies.forEach(function (r) {
+        html += '<div class="bubble bubble--me">' + esc(r.text) +
+          '<small>' + (r.status === 'failed' ? 'not delivered · link lost'
+            : r.status === 'sent' ? 'encrypted · delivered to the organiser'
+            : 'encrypted · sending') + '</small></div>';
       });
     }
 
@@ -390,12 +443,14 @@
     '</div>';
 
     el.innerHTML = html;
+    restoreDraft('reply-text');
 
     var send = document.getElementById('send-reply');
     send.onclick = function () {
       var box = document.getElementById('reply-text');
       var text = box.value.trim();
       if (!text) { box.focus(); return; }
+      state.drafts['reply-text'] = '';
       sendReply(text);
     };
   }
@@ -404,59 +459,94 @@
     state.session = true;
     state.notices = [];
     state.replies = [];
+    state.myReplies = [];
+    state.joinSeq = 0;
+    state.qrSeed = (Date.now() % 99991) + 7;
     log('<span class="dim">organiser</span> session started · qr + key fingerprint on screen');
     render();
   }
 
   function joinSession() {
     state.joined = true;
+    state.joinSeq = state.seq;
     log('<span class="ok">trust</span> student scanned qr · organiser key pinned');
     render();
   }
 
-  function sendNotice(text) {
+  function sendNotice(text, unsigned) {
     state.seq += 1;
-    var n = { id: 'n' + state.seq, text: text, status: 'pending', acked: false };
+    var n = {
+      id: 'n' + state.seq, seq: state.seq, text: text,
+      status: 'pending', acked: false, unsigned: !!unsigned, busy: false
+    };
     state.notices.push(n);
     log('<span class="dim">sqlite</span> notice ' + n.id + ' written as pending (' + text.length + ' bytes)');
+    if (unsigned) {
+      log('<span class="warn">signature</span> ' + n.id + ' sent unsigned · students see it as unverified');
+    }
     render();
+    transmit(n, 500);
+  }
 
+  function transmit(n, delay) {
+    if (n.busy || n.acked) return;
+    n.busy = true;
     setTimeout(function () {
+      n.busy = false;
+      if (n.acked) return;
+      if (state.dropped) {
+        n.status = 'pending';
+        render();
+        log('<span class="err">link lost</span> ' + n.id + ' never acknowledged · stays pending, not delivered');
+        return;
+      }
       n.status = 'sending';
       render();
       log('<span class="dim">radio</span> ' + n.id + ' sent over bluetooth / wi-fi direct');
-    }, 500);
-
-    setTimeout(function () {
-      if (state.dropped) {
-        log('<span class="err">link lost</span> ' + n.id + ' never acknowledged · stays pending, not delivered');
-        render();
-        return;
-      }
-      n.status = 'sent';
-      n.acked = true;
-      log('<span class="ok">receipt</span> phone b stored ' + n.id + ' and acknowledged it');
-      render();
-
       setTimeout(function () {
-        n.status = 'delivered';
+        if (state.dropped) {
+          n.status = 'pending';
+          render();
+          log('<span class="err">link lost</span> ' + n.id + ' dropped before the receipt');
+          return;
+        }
+        n.status = 'sent';
+        n.acked = true;
         render();
-        log('<span class="ok">delivered</span> ' + n.id + ' marked delivered on the organiser phone');
-      }, 600);
-    }, 1400);
+        log('<span class="ok">receipt</span> phone b stored ' + n.id + ' and acknowledged it');
+        setTimeout(function () {
+          n.status = 'delivered';
+          render();
+          log('<span class="ok">delivered</span> ' + n.id + ' marked delivered on the organiser phone');
+        }, 600);
+      }, 900);
+    }, delay || 0);
+  }
+
+  // The queue survives a bad link: when the link returns, anything still
+  // unacknowledged is retried. Without this the checklist promises something
+  // the demo quietly fails to do.
+  function drainQueue() {
+    state.notices.forEach(function (n) {
+      if (!n.acked) { transmit(n, 400); }
+    });
   }
 
   function sendReply(text) {
     state.seq += 1;
-    var r = { id: 'r' + state.seq, text: text };
+    var r = { id: 'r' + state.seq, text: text, status: 'sending' };
+    state.myReplies.push(r);
     log('<span class="dim">sealed</span> reply encrypted to the organiser key');
     render();
 
     setTimeout(function () {
       if (state.dropped) {
-        log('<span class="err">link lost</span> reply not delivered');
+        r.status = 'failed';
+        render();
+        log('<span class="err">link lost</span> reply not delivered · it stays on the student phone');
         return;
       }
+      r.status = 'sent';
       state.replies.push(r);
       render();
       log('<span class="ok">private</span> organiser decrypted the reply · not visible to the room');
@@ -470,17 +560,24 @@
 
   document.getElementById('drop').addEventListener('change', function (e) {
     state.dropped = e.target.checked;
-    log(state.dropped
-      ? '<span class="warn">simulation</span> link is dropped: nothing will be acknowledged'
-      : '<span class="dim">simulation</span> link restored');
+    if (state.dropped) {
+      log('<span class="warn">simulation</span> link is dropped: nothing will be acknowledged');
+      return;
+    }
+    log('<span class="dim">simulation</span> link restored · retrying anything still pending');
+    drainQueue();
   });
 
   document.getElementById('reset').addEventListener('click', function () {
     state.session = false;
     state.joined = false;
     state.seq = 0;
+    state.joinSeq = 0;
+    state.unsigned = false;
     state.notices = [];
     state.replies = [];
+    state.myReplies = [];
+    state.drafts = {};
     state.log = [];
     document.getElementById('drop').checked = false;
     state.dropped = false;

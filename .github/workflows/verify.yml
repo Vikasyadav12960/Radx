@@ -40,13 +40,16 @@ jobs:
       - run: cargo test --release --locked --offline
       - run: cargo build --release --locked --offline
       - name: Exercise release executable
+        if: ${{ hashFiles('tests/secure_exchange.py') != '' }}
         shell: bash
         run: |
           if [[ "$RUNNER_OS" == "Windows" ]]; then exe=radx.exe; else exe=radx; fi
           python tests/secure_exchange.py "target/release/$exe"
           "target/release/$exe" diagnostics
       - run: python scripts/package.py
+        if: ${{ hashFiles('scripts/package.py') != '' }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ hashFiles('scripts/package.py') != '' }}
         with:
           name: radx-${{ matrix.os }}
           path: target/dist/

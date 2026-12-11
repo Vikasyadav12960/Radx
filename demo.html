@@ -506,7 +506,6 @@
     .phone-col { max-width: 320px; margin: 0 auto; }
     .hero-facts { grid-template-columns: minmax(0, 1fr); }
     .screen { height: 580px; }
-    .screen { height: 470px; }
     .stage-foot { flex-direction: column; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -544,9 +543,6 @@
     .sec-head { margin-bottom: 4mm; }
     .sec-head p { font-size: 9pt; }
 
-    #design, #scope, #risks { break-before: auto; }
-    #problem { break-before: auto; }
-    .print-steps { break-before: auto; }
     .sec-head, h2 { break-after: avoid; }
 
     .hero, .print-step, .card, .check, .mile, .note-strip, .table-wrap, .dark-grid > div {
@@ -597,7 +593,8 @@
     .flow-step b { width: 18px; height: 18px; font-size: 8pt; }
     .flow-step h4 { font-size: 9pt; margin-bottom: .5mm; }
     .scope ul { gap: 1.6mm; margin-top: 2mm; }
-    .note-strip { padding: 2.5mm 3.5mm; margin-top: 4mm; font-size: 8.5pt; }
+    .note-strip { padding: 2.5mm 3.5mm; margin-top: 4mm; font-size: 8.5pt; max-width: none; }
+    .foot-links { display: none !important; }
 
     table { min-width: 0; font-size: 8pt; }
     thead th, tbody td { padding: 1.6mm 2.5mm; }
@@ -622,7 +619,7 @@
 
 <header class="nav">
   <div class="wrap nav-in">
-    <a class="wordmark" href="#top"><b>RADX</b><span>offline campus network</span></a>
+    <a class="wordmark" href="#top"><b>RADX</b><span>offline announcements</span></a>
     <nav class="nav-links" aria-label="Sections">
       <a href="#demo">Demo</a>
       <a href="#problem">Problem</a>
@@ -630,6 +627,8 @@
       <a href="#scope">Scope</a>
       <a href="#plan">Plan</a>
       <a href="#risks">Risks</a>
+      <a href="#identity">People</a>
+      <a href="#checklist">Field test</a>
     </nav>
   </div>
 </header>
@@ -902,6 +901,66 @@
     </div>
   </section>
 
+  <section id="identity" class="band">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="sec-label">People and load</p>
+        <h2>No sign-up, and a room-sized ceiling</h2>
+        <p>
+          Two questions a panel should ask: who is a user when there is no account,
+          and what happens when the room is full.
+        </p>
+      </div>
+
+      <div class="grid g2">
+        <article class="card">
+          <h3>Identity is made on the phone</h3>
+          <p>
+            First launch generates a P-256 key pair inside the Android Keystore. The
+            private half never leaves the device, and the public key is the account:
+            an eight-byte fingerprint is the short name a student can read out or scan.
+          </p>
+          <p>
+            Display names are typed by the user and can be copied, so they carry no
+            trust. Trust comes from the scan, and moves through three states:
+            unknown, pinned, blocked.
+          </p>
+          <p>
+            There is no recovery. A reinstall or a new phone is a new identity, and
+            the old one keeps its notices. That is acceptable for a one-week pilot and
+            must be said out loud rather than discovered later.
+          </p>
+        </article>
+
+        <article class="card">
+          <h3>One link per student, not a broadcast tower</h3>
+          <p>
+            Nearby Connections gives the organiser one connection per student. A single
+            phone therefore holds a handful of live links, not a lecture hall of two
+            hundred. Sessions are sized to a room.
+          </p>
+          <p>
+            The pilot measures three phones. The design target is one hall of roughly
+            twenty to thirty, and that figure has to be measured on real hardware
+            before it appears in any claim.
+          </p>
+          <p>
+            Sending is bounded: a capped outbound queue, retries with backoff, one
+            message id per notice, and a ceiling on concurrent links so the radio is
+            not saturated.
+          </p>
+        </article>
+      </div>
+
+      <div class="note-strip">
+        A missing receipt is a result, not noise. If one link in a room of thirty
+        fails, that notice stays pending for that student, and the organiser sees
+        pending, delivered or no receipt per recipient. The undelivered set is the
+        only output that matters when a class has moved.
+      </div>
+    </div>
+  </section>
+
   <section id="checklist">
     <div class="wrap">
       <div class="sec-head">
@@ -916,7 +975,7 @@
       <div class="checks">
         <div class="check"><span class="box" aria-hidden="true"></span><div><b>Offline discovery</b><p>Both phones connect with mobile data, Wi-Fi internet and cellular radios switched off.</p></div></div>
         <div class="check"><span class="box" aria-hidden="true"></span><div><b>Foreground delivery</b><p>Time from post to receipt is measured with both phones on the session screen, the case this pilot supports.</p></div></div>
-        <div class="check"><span class="box" aria-hidden="true"></span><div><b>Trust verification</b><p>Scanning the QR marks later notices as verified, and unsigned notices are rejected.</p></div></div>
+        <div class="check"><span class="box" aria-hidden="true"></span><div><b>Trust verification</b><p>Scanning the QR marks later notices as verified, and an unsigned notice is clearly marked unverified rather than hidden.</p></div></div>
         <div class="check"><span class="box" aria-hidden="true"></span><div><b>Broadcast delivery</b><p>The announcement appears in the student feed and shows a receipt only after acknowledgement.</p></div></div>
         <div class="check"><span class="box" aria-hidden="true"></span><div><b>Reply confidentiality</b><p>A third phone nearby cannot read the private reply between student and organiser.</p></div></div>
         <div class="check"><span class="box" aria-hidden="true"></span><div><b>Queue resilience</b><p>A message queued out of range survives a restart and delivers when the link returns.</p></div></div>

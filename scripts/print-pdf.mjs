@@ -111,7 +111,7 @@ function connect(url) {
 
 const footer = `
   <div style="width:100%;padding:0 12mm;font-family:'Segoe UI',Arial,sans-serif;font-size:8px;color:#8A8279;display:flex;justify-content:space-between;align-items:center;">
-    <span>RADX &middot; offline campus network</span>
+    <span>RADX &middot; offline announcements for campus</span>
     <span><span class="pageNumber"></span> / <span class="totalPages"></span></span>
   </div>`;
 
@@ -121,8 +121,20 @@ try {
   cdp = await connect(page.webSocketDebuggerUrl);
 
   await cdp.send('Page.enable');
+  await cdp.send('Runtime.enable');
   await cdp.send('Emulation.setEmulatedMedia', { media: 'print' });
   await sleep(900); // let fonts, QR grids and the print-only steps settle
+
+  // A PDF that links to file:///C:/Users/... leaks the author's disk layout and is
+  // dead on any other machine. Strip link targets in print; keep the label text.
+  await cdp.send('Runtime.evaluate', {
+    expression: `document.querySelectorAll('a[href]').forEach(function (a) {
+      var href = a.getAttribute('href') || '';
+      if (href.indexOf('file:') === 0 || /\\.html?$|\\.pdf$/i.test(href)) {
+        a.removeAttribute('href');
+      }
+    });`,
+  });
 
   const { data } = await cdp.send('Page.printToPDF', {
     printBackground: true,
