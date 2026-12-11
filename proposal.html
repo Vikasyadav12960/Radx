@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RADX — An offline social network for campus communities</title>
+  <style>
+    :root {
+      --ink: #1C1917;
+      --ink-muted: #57534E;
+      --accent: #A84A28;
+      --accent-soft: #F7EBE6;
+      --pine: #2D4A3E;
+      --pine-soft: #EAF0ED;
+      --alabaster: #FAF7F2;
+      --stone: #EFECE6;
+      --border: #DDD6CC;
+      --white: #FFFFFF;
+    }
+
+    @page {
+      size: A4;
+      margin: 13mm 16mm;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      color: var(--ink);
+      background: #E5E0D8;
+      font-size: 8.8pt;
+      line-height: 1.38;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .page {
+      width: 178mm;
+      height: 269mm;
+      background: var(--white);
+      margin: 8mm auto;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .page-content {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Running Header (Pages 2-4) */
+    .running-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 2mm;
+      margin-bottom: 2.5mm;
+      border-bottom: 1px solid var(--border);
+      font-size: 7.4pt;
+      color: var(--ink-muted);
+      letter-spacing: 0.03em;
+    }
+
+    .running-header .brand {
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* Running Footer */
+    .running-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 2mm;
+      margin-top: 2mm;
+      border-top: 1px solid var(--border);
+      font-size: 7.4pt;
+      color: var(--ink-muted);
+    }
+
+    .running-footer .page-num {
+      font-weight: 600;
+      color: var(--pine);
+    }
+
+    /* Page 1 Masthead */
+    .masthead {
+      border-top: 3px solid var(--accent);
+      padding-top: 4mm;
+      margin-bottom: 4mm;
+    }
+
+    .masthead-kicker {
+      font-size: 7.4pt;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--pine);
+      margin-bottom: 2mm;
+    }
+
+    .masthead h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 20pt;
+      line-height: 1.15;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 2mm;
+      letter-spacing: -0.01em;
+    }
+
+    .masthead-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 8.5pt;
+      color: var(--ink-muted);
+      padding-bottom: 3mm;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .masthead-meta strong {
+      color: var(--ink);
+    }
+
+    /* Section Headings */
+    .section {
+      margin-bottom: 2.8mm;
+    }
+
+    .section:last-child {
+      margin-bottom: 0;
+    }
+
+    .kicker {
+      font-size: 6.7pt;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.5mm;
+    }
+
+    h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 11.6pt;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 1.4mm;
+      line-height: 1.18;
+    }
+
+    h3 {
+      font-size: 8.8pt;
+      font-weight: 700;
+      color: var(--pine);
+      margin-bottom: 0.8mm;
+    }
+
+    p {
+      margin-bottom: 1.2mm;
+      color: var(--ink);
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Core Idea Callout */
+    .core-idea {
+      background: var(--alabaster);
+      border: 1px solid var(--border);
+      border-left: 3.5px solid var(--accent);
+      padding: 3.2mm 4mm;
+      margin-bottom: 4mm;
+      border-radius: 2px;
+    }
+
+    .core-idea .kicker {
+      margin-bottom: 1mm;
+    }
+
+    .core-idea p {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 10.4pt;
+      line-height: 1.38;
+      color: var(--ink);
+      font-weight: 400;
+    }
+
+    /* Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4.5mm;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 3.2mm;
+    }
+
+    /* Cards & Panels */
+    .card {
+      background: var(--alabaster);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 2.3mm 3mm;
+    }
+
+    .card-stone {
+      background: var(--stone);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 2.3mm 3mm;
+    }
+
+    .card-pine {
+      background: var(--pine-soft);
+      border: 1px solid #C5D4CD;
+      border-left: 3px solid var(--pine);
+      border-radius: 2px;
+      padding: 2.3mm 3mm;
+    }
+
+    /* Scenario Box */
+    .scenario-box {
+      background: var(--stone);
+      border: 1px solid var(--border);
+      border-left: 3.5px solid var(--pine);
+      padding: 3.2mm 4mm;
+      border-radius: 2px;
+    }
+
+    .scenario-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 1.2mm;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 6.8pt;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.7mm 2mm;
+      border-radius: 2px;
+      background: var(--pine);
+      color: var(--white);
+    }
+
+    .badge-accent {
+      background: var(--accent);
+    }
+
+    /* Bullet Lists (Unnumbered) */
+    ul.clean-list {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    ul.clean-list li {
+      position: relative;
+      padding-left: 3.3mm;
+      margin-bottom: 0.9mm;
+      break-inside: avoid;
+    }
+
+    ul.clean-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    ul.clean-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 1.65mm;
+      width: 1.4mm;
+      height: 1.4mm;
+      background: var(--accent);
+      border-radius: 50%;
+    }
+
+    ul.pine-list li::before {
+      background: var(--pine);
+    }
+
+    /* SVG Diagram Containers */
+    .diagram-wrap {
+      background: var(--alabaster);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 1.8mm 2.5mm;
+      margin-bottom: 2mm;
+      break-inside: avoid;
+    }
+
+    .diagram-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8pt;
+      line-height: 1.3;
+      break-inside: avoid;
+      margin-top: 0.8mm;
+    }
+
+    thead th {
+      background: var(--stone);
+      color: var(--ink);
+      font-weight: 700;
+      text-align: left;
+      padding: 1.5mm 2.2mm;
+      border-top: 1.5px solid var(--ink);
+      border-bottom: 1.5px solid var(--border);
+      font-size: 7.5pt;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    tbody td {
+      padding: 1.2mm 2.1mm;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tbody tr:nth-child(even) td {
+      background: var(--alabaster);
+    }
+
+    tbody tr {
+      break-inside: avoid;
+    }
+
+    .col-layer { width: 23%; font-weight: 700; color: var(--pine); }
+    .col-tech { width: 29%; font-weight: 600; color: var(--ink); }
+    .col-resp { width: 48%; }
+
+    .col-ms { width: 11%; font-weight: 700; color: var(--accent); }
+    .col-ms-name { width: 25%; font-weight: 700; color: var(--ink); }
+    .col-ms-deliv { width: 64%; }
+
+    .col-risk { width: 23%; font-weight: 700; color: var(--accent); }
+    .col-impact { width: 35%; }
+    .col-mitigation { width: 42%; }
+
+    /* Checklist */
+    .checklist {
+      list-style: none;
+      padding: 0;
+      margin-top: 2mm;
+    }
+
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 3mm;
+      padding: 2.3mm 3mm;
+      background: var(--alabaster);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      margin-bottom: 2mm;
+      break-inside: avoid;
+    }
+
+    .checklist li:last-child {
+      margin-bottom: 0;
+    }
+
+    .checkbox-box {
+      flex: 0 0 3.6mm;
+      width: 3.6mm;
+      height: 3.6mm;
+      border: 1.5px solid var(--pine);
+      background: var(--white);
+      border-radius: 1.5px;
+      margin-top: 0.5mm;
+    }
+
+    .note-italic {
+      font-style: italic;
+      color: var(--ink-muted);
+      font-size: 8.5pt;
+      margin-bottom: 2mm;
+    }
+
+    .colophon {
+      margin-top: 3mm;
+      padding: 2.8mm 3.5mm;
+      background: var(--stone);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 8pt;
+      color: var(--ink-muted);
+    }
+
+    .colophon strong {
+      color: var(--ink);
+    }
+
+    @media print {
+      html, body {
+        background: var(--white);
+      }
+
+      .page {
+        margin: 0;
+        width: 178mm;
+        height: 269mm;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== PAGE 1 ==================== -->
+  <section class="page">
+    <div class="page-content">
+      <header class="masthead">
+        <div class="masthead-kicker">Project Proposal &bull; Android-First &bull; Peer-to-Peer &bull; No Server Needed for the Pilot</div>
+        <h1>RADX &mdash; An offline social network for campus communities</h1>
+        <div class="masthead-meta">
+          <span><strong>Prepared by:</strong> Vikas &nbsp;|&nbsp; Diploma in Computer Science Engineering</span>
+          <span class="badge">Pilot Proposal</span>
+        </div>
+      </header>
+
+      <div class="core-idea">
+        <div class="kicker">Core Idea</div>
+        <p>When mobile data is gone, RADX lets an organiser post a room change once and lets nearby students receive it and reply privately, phone to phone.</p>
+      </div>
+
+      <div class="section grid-2">
+        <div class="card">
+          <div class="kicker">Campus Reality</div>
+          <h2>The Problem</h2>
+          <p>On a college campus, mobile data and Wi-Fi often drop inside thick-walled lecture halls, basement labs, and crowded event blocks. When a class or workshop moves rooms at the last minute, messages sent on WhatsApp or Telegram sit unsent, or only reach the few students standing near a window. Organisers end up shouting down corridors or sending people door to door.</p>
+        </div>
+        <div class="card">
+          <div class="kicker">Proposed Approach</div>
+          <h2>The RADX Solution</h2>
+          <p>RADX is an offline-first Android app built for campus announcements and private follow-up without needing mobile data, campus Wi-Fi, or a central server. An organiser's phone broadcasts a notice directly to nearby student phones over local peer-to-peer radios. Students read the update right away and can send a private reply back to the organiser over the same direct link.</p>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="kicker">How It Works</div>
+        <h2>User Experience</h2>
+
+        <div class="diagram-wrap">
+          <svg viewBox="0 0 660 118" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three-stage user experience flow: Join the room, See the change, Reply privately">
+            <defs>
+              <marker id="arrow-ux" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 2 L 8 5 L 1 8 z" fill="#A84A28" />
+              </marker>
+            </defs>
+
+            <!-- Stage 1 -->
+            <rect x="8" y="8" width="188" height="102" rx="4" fill="#FFFFFF" stroke="#DDD6CC" stroke-width="1.2" />
+            <rect x="8" y="8" width="188" height="4" rx="1" fill="#2D4A3E" />
+            <rect x="20" y="22" width="26" height="26" rx="4" fill="#EAF0ED" stroke="#2D4A3E" stroke-width="1.2" />
+            <!-- QR icon -->
+            <rect x="25" y="27" width="6" height="6" fill="none" stroke="#2D4A3E" stroke-width="1.3" />
+            <rect x="35" y="27" width="6" height="6" fill="none" stroke="#2D4A3E" stroke-width="1.3" />
+            <rect x="25" y="37" width="6" height="6" fill="none" stroke="#2D4A3E" stroke-width="1.3" />
+            <rect x="35" y="37" width="3" height="3" fill="#2D4A3E" />
+            <rect x="39" y="40" width="2" height="3" fill="#2D4A3E" />
+            <text x="54" y="33" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1C1917">Join the room</text>
+            <text x="54" y="46" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" fill="#57534E">Scan organiser QR</text>
+            <text x="20" y="66" font-family="Segoe UI, Arial, sans-serif" font-size="8.8" fill="#1C1917">Open RADX near the venue,</text>
+            <text x="20" y="79" font-family="Segoe UI, Arial, sans-serif" font-size="8.8" fill="#1C1917">pin the organiser's public key,</text>
+            <text x="20" y="92" font-family="Segoe UI, Arial, sans-serif" font-size="8.8" fill="#1C1917">and join the local session.</text>
+
+            <!-- Arrow 1 -> 2 -->
+            <line x1="201" y1="59" x2="230" y2="59" stroke="#A84A28" stroke-width="1.8" marker-end="url(#arrow-ux)" />
+
+            <!-- Stage 2 -->
+            <rect x="236" y="8" width="188" height="102" rx="4" fill="#FFFFFF" stroke="#DDD6CC" stroke-width="1.2" />
+            <rect x="236" y="8" width="188" height="4" rx="1" fill="#A84A28" />
+            <rect x="248" y="22" width="26" height="26" rx="4" fill="#F7EBE6" stroke="#A84A28" stroke-width="1.2" />
+            <!-- Broadcast icon -->
+            <circle cx="261" cy="39" r="2.5" fill="#A84A28" />
+            <path d="M255 34 A8 8 0 0 1 267 34" fill="none" stroke="#A84A28" stroke-width="1.4" stroke-linecap="round" />
+            <path d="M252 30 A12 12 0 0 1 270 30" fill="none" stroke="#A84A28" stroke-width="1.4" stroke-linecap="round" />
+            <text x="282" y="33" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1C1917">See the change</text>
+            <text x="282" y="46" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" fill="#57534E">Direct phone-to-phone feed</text>
+            <text x="248" y="66" font-family="Segoe UI, Arial, sans-serif" font-size="8.8" fill="#1C1917">Organiser posts once; nearby</text>
+            <text x="248" y="79" font-family="Segoe UI, Arial, sans-serif" font-size="8.8" fill="#1C1917">phones receive the verified</text>
+            <text x="248" y="92" font-family="Segoe UI, Arial, sans-serif" font-size="8.8" fill="#1C1917">notice immediately offline.</text>
+
+            <!-- Arrow 2 -> 3 -->
+            <line x1="429" y1="59" x2="458" y2="59" stroke="#A84A28" stroke-width="1.8" marker-end="url(#arrow-ux)" />
+
+            <!-- Stage 3 -->
+            <rect x="464" y="8" width="188" height="102" rx="4" fill="#FFFFFF" stroke="#DDD6CC" stroke-width="1.2" />
+            <rect x="464" y="8" width="188" height="4" rx="1" fill="#2D4A3E" />
+            <rect x="476" y="22" width="26" height="26" rx="4" fill="#EAF0ED" stroke="#2D4A3E" stroke-width="1.2" />
+            <!-- Lock icon -->
+            <rect x="483" y="34" width="12" height="9" rx="1.5" fill="none" stroke="#2D4A3E" stroke-width="1.4" />
+            <path d="M486 34 V31 A3 3 0 0 1 492 31 V34" fill="none" stroke="#2D4A3E" stroke-width="1.4" />
+            <text x="510" y="33" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1C1917">Reply privately</text>
+            <text x="510" y="46" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" fill="#57534E">Encrypted 1-to-1 follow-up</text>
+            <text x="476" y="66" font-family="Segoe UI, Arial, sans-serif" font-size="8.8" fill="#1C1917">Students ask questions straight</text>
+            <text x="476" y="79" font-family="Segoe UI, Arial, sans-serif" font-size="8.8" fill="#1C1917">back to the organiser without</text>
+            <text x="476" y="92" font-family="Segoe UI, Arial, sans-serif" font-size="8.8" fill="#1C1917">broadcasting to the room.</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="section scenario-box">
+        <div class="scenario-header">
+          <div>
+            <div class="kicker">In Practice</div>
+            <h2>Example Scenario: Workshop Moved to Lab 2</h2>
+          </div>
+          <span class="badge">Offline Corridor Test</span>
+        </div>
+        <p>A Python workshop scheduled for Room 104 is shifted to Lab 2 ten minutes before start time, and the building has no mobile signal. The coordinator opens RADX on their Android phone and posts: <em>&ldquo;Python workshop moved to Lab 2, second floor.&rdquo;</em> Within moments, students waiting in the corridor see the notice appear on their screens. One student who is running late taps reply to ask privately whether Lab 2 has spare power sockets, and gets a direct answer from the coordinator&mdash;all while both phones remain completely offline.</p>
+      </div>
+    </div>
+
+    <footer class="running-footer">
+      <span>RADX Project Proposal &bull; Campus Peer-to-Peer Pilot</span>
+      <span class="page-num">Page 1 of 4</span>
+    </footer>
+  </section>
+
+  <!-- ==================== PAGE 2 ==================== -->
+  <section class="page">
+    <div class="page-content">
+      <div class="running-header">
+        <span class="brand">RADX</span>
+        <span>System Architecture &amp; Message Delivery</span>
+      </div>
+
+      <div class="section">
+        <div class="kicker">System Design</div>
+        <h2>System Architecture</h2>
+        <p>RADX uses a direct two-phone topology: <strong>Phone A (Organiser) &harr; Phone B (Student)</strong> communicating over Bluetooth and Wi-Fi Direct via Google Nearby Connections, with no central server or internet connection required for the pilot.</p>
+
+        <div class="diagram-wrap">
+          <svg viewBox="0 0 660 156" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two-phone peer-to-peer system architecture between Phone A Organiser and Phone B Student">
+            <defs>
+              <marker id="arrow-arch-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 1 2 L 8 5 L 1 8 z" fill="#A84A28" />
+              </marker>
+              <marker id="arrow-arch-l" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 9 2 L 2 5 L 9 8 z" fill="#2D4A3E" />
+              </marker>
+            </defs>
+
+            <!-- Phone A -->
+            <rect x="10" y="6" width="215" height="144" rx="6" fill="#FFFFFF" stroke="#2D4A3E" stroke-width="1.5" />
+            <rect x="10" y="6" width="215" height="22" rx="5" fill="#2D4A3E" />
+            <text x="117.5" y="21" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#FFFFFF">PHONE A (ORGANISER)</text>
+
+            <rect x="20" y="34" width="195" height="24" rx="3" fill="#FAF7F2" stroke="#DDD6CC" />
+            <text x="117.5" y="49" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="600" fill="#1C1917">Ionic React + TS UI (Capacitor)</text>
+
+            <rect x="20" y="62" width="195" height="24" rx="3" fill="#EFECE6" stroke="#DDD6CC" />
+            <text x="117.5" y="77" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="600" fill="#1C1917">Kotlin Nearby Connections Bridge</text>
+
+            <rect x="20" y="90" width="195" height="24" rx="3" fill="#FAF7F2" stroke="#DDD6CC" />
+            <text x="117.5" y="105" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="600" fill="#1C1917">SQLite (Feed, Queue, Receipts)</text>
+
+            <rect x="20" y="118" width="195" height="24" rx="3" fill="#EAF0ED" stroke="#C5D4CD" />
+            <text x="117.5" y="133" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="600" fill="#2D4A3E">Android Keystore + E2E Crypto</text>
+
+            <!-- Center Peer Link -->
+            <rect x="242" y="26" width="176" height="104" rx="4" fill="#F7EBE6" stroke="#A84A28" stroke-width="1.2" stroke-dasharray="4 3" />
+            <text x="330" y="45" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="700" fill="#A84A28">DIRECT PEER-TO-PEER</text>
+            <text x="330" y="59" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="8.2" fill="#1C1917">Bluetooth &amp; Wi-Fi Direct</text>
+            <text x="330" y="71" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="7.8" fill="#57534E">(Google Nearby Connections)</text>
+
+            <line x1="230" y1="88" x2="424" y2="88" stroke="#A84A28" stroke-width="1.8" marker-end="url(#arrow-arch-r)" />
+            <text x="330" y="84" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="7.2" font-weight="700" fill="#A84A28">Signed Notices &rarr;</text>
+
+            <line x1="424" y1="104" x2="230" y2="104" stroke="#2D4A3E" stroke-width="1.8" marker-end="url(#arrow-arch-l)" />
+            <text x="330" y="116" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="7.2" font-weight="700" fill="#2D4A3E">&larr; E2E Private Replies + ACKs</text>
+
+            <rect x="266" y="136" width="128" height="15" rx="2" fill="#1C1917" />
+            <text x="330" y="146.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="7.2" font-weight="700" fill="#FFFFFF">NO SERVER NEEDED</text>
+
+            <!-- Phone B -->
+            <rect x="435" y="6" width="215" height="144" rx="6" fill="#FFFFFF" stroke="#A84A28" stroke-width="1.5" />
+            <rect x="435" y="6" width="215" height="22" rx="5" fill="#A84A28" />
+            <text x="542.5" y="21" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#FFFFFF">PHONE B (STUDENT)</text>
+
+            <rect x="445" y="34" width="195" height="24" rx="3" fill="#FAF7F2" stroke="#DDD6CC" />
+            <text x="542.5" y="49" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="600" fill="#1C1917">Ionic React + TS UI (Capacitor)</text>
+
+            <rect x="445" y="62" width="195" height="24" rx="3" fill="#EFECE6" stroke="#DDD6CC" />
+            <text x="542.5" y="77" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="600" fill="#1C1917">Kotlin Nearby Connections Bridge</text>
+
+            <rect x="445" y="90" width="195" height="24" rx="3" fill="#FAF7F2" stroke="#DDD6CC" />
+            <text x="542.5" y="105" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="600" fill="#1C1917">SQLite (Feed, Queue, Receipts)</text>
+
+            <rect x="445" y="118" width="195" height="24" rx="3" fill="#EAF0ED" stroke="#C5D4CD" />
+            <text x="542.5" y="133" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="600" fill="#2D4A3E">Android Keystore + E2E Crypto</text>
+          </svg>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th class="col-layer">Layer</th>
+              <th class="col-tech">Technology</th>
+              <th class="col-resp">Responsibility</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="col-layer">Presentation / UI</td>
+              <td class="col-tech">Ionic React + TypeScript (via Capacitor)</td>
+              <td class="col-resp">Renders the local notice feed, announcement composer, QR scanner, and private reply threads.</td>
+            </tr>
+            <tr>
+              <td class="col-layer">Native Transport Bridge</td>
+              <td class="col-tech">Custom Kotlin Capacitor Plugin + Google Nearby Connections</td>
+              <td class="col-resp">Discovers nearby devices over Bluetooth and Wi-Fi Direct, manages peer connections, and exchanges byte payloads.</td>
+            </tr>
+            <tr>
+              <td class="col-layer">Persistence &amp; Queue</td>
+              <td class="col-tech">SQLite</td>
+              <td class="col-resp">Stores received notices, pending outbound messages, peer trust records, and delivery receipts locally on the phone.</td>
+            </tr>
+            <tr>
+              <td class="col-layer">Keys &amp; Encryption</td>
+              <td class="col-tech">Android Keystore + Reviewed E2E Encryption Library</td>
+              <td class="col-resp">Generates and protects device key pairs in hardware-backed storage and encrypts and verifies private replies using a vetted cryptographic library.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="section">
+        <div class="kicker">Delivery Lifecycle</div>
+        <h2>Message Delivery Flow</h2>
+
+        <div class="diagram-wrap">
+          <svg viewBox="0 0 660 88" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four-stage message delivery flow: Saved on phone, Queued, Sent to recipient, Delivered on acknowledgement">
+            <defs>
+              <marker id="arrow-flow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+                <path d="M 1 2 L 8 5 L 1 8 z" fill="#A84A28" />
+              </marker>
+              <marker id="arrow-ack" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+                <path d="M 1 2 L 8 5 L 1 8 z" fill="#2D4A3E" />
+              </marker>
+            </defs>
+
+            <!-- Box 1 -->
+            <rect x="6" y="8" width="142" height="52" rx="4" fill="#FFFFFF" stroke="#DDD6CC" stroke-width="1.2" />
+            <text x="77" y="24" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="8.8" font-weight="700" fill="#A84A28">Saved on phone</text>
+            <text x="77" y="37" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="7.6" fill="#57534E">Written to local SQLite</text>
+            <text x="77" y="48" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="7.6" fill="#57534E">with pending status</text>
+
+            <line x1="150" y1="34" x2="170" y2="34" stroke="#A84A28" stroke-width="1.6" marker-end="url(#arrow-flow)" />
+
+            <!-- Box 2 -->
+            <rect x="174" y="8" width="142" height="52" rx="4" fill="#FFFFFF" stroke="#DDD6CC" stroke-width="1.2" />
+            <text x="245" y="24" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="8.8" font-weight="700" fill="#1C1917">Queued</text>
+            <text x="245" y="37" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="7.6" fill="#57534E">Held until Nearby link</text>
+            <text x="245" y="48" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="7.6" fill="#57534E">to target peer is ready</text>
+
+            <line x1="318" y1="34" x2="338" y2="34" stroke="#A84A28" stroke-width="1.6" marker-end="url(#arrow-flow)" />
+
+            <!-- Box 3 -->
+            <rect x="342" y="8" width="142" height="52" rx="4" fill="#FFFFFF" stroke="#DDD6CC" stroke-width="1.2" />
+            <text x="413" y="24" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="8.8" font-weight="700" fill="#1C1917">Sent to recipient</text>
+            <text x="413" y="37" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="7.6" fill="#57534E">Kotlin bridge sends over</text>
+            <text x="413" y="48" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="7.6" fill="#57534E">Bluetooth / Wi-Fi Direct</text>
+
+            <line x1="486" y1="34" x2="506" y2="34" stroke="#A84A28" stroke-width="1.6" marker-end="url(#arrow-flow)" />
+
+            <!-- Box 4 -->
+            <rect x="510" y="8" width="144" height="52" rx="4" fill="#EAF0ED" stroke="#2D4A3E" stroke-width="1.3" />
+            <text x="582" y="24" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="8.6" font-weight="700" fill="#2D4A3E">Delivered on ACK</text>
+            <text x="582" y="37" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="7.6" fill="#1C1917">Recipient saves &amp; ACKs;</text>
+            <text x="582" y="48" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="7.6" fill="#1C1917">sender marks delivered</text>
+
+            <!-- Return ACK path -->
+            <path d="M 582 60 L 582 74 L 77 74 L 77 63" fill="none" stroke="#2D4A3E" stroke-width="1.3" stroke-dasharray="3 2" marker-end="url(#arrow-ack)" />
+            <rect x="235" y="66" width="190" height="14" rx="2" fill="#FAF7F2" />
+            <text x="330" y="76" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="7.3" font-weight="600" fill="#2D4A3E">Explicit receipt updates SQLite status</text>
+          </svg>
+        </div>
+
+        <div class="card-stone">
+          <h3>Delivery Rules</h3>
+          <ul class="clean-list">
+            <li>Write every outbound message to SQLite before attempting radio transmission so nothing is lost if the app closes.</li>
+            <li>Never mark a message delivered when it is merely sent; wait for the recipient's explicit acknowledgement.</li>
+            <li>Deduplicate incoming payloads by message ID so re-transmissions never create duplicate feed entries.</li>
+            <li>Keep payloads small and text-focused so transfers complete reliably over short-range links.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="section card-pine">
+        <div class="kicker">Trust &amp; Privacy</div>
+        <h2>Privacy &amp; Security</h2>
+        <ul class="clean-list pine-list">
+          <li><strong>QR Organiser Public-Key Trust Anchor:</strong> To prevent impersonation in a crowded hall, the organiser's phone displays a QR code containing their public key fingerprint. Students scan this QR code once to pin the organiser as a trusted source, and notices signed by that key are marked verified in the feed.</li>
+          <li><strong>Private Replies:</strong> Student replies to the organiser are encrypted end-to-end using a reviewed cryptographic library, with device keys stored in Android Keystore. Other students in the same room cannot read private replies.</li>
+          <li><strong>Minimal Local Footprint:</strong> No phone numbers, email addresses, or cloud accounts are required; all data stays on the participating phones.</li>
+        </ul>
+      </div>
+    </div>
+
+    <footer class="running-footer">
+      <span>Prepared by Vikas &bull; Diploma in Computer Science Engineering</span>
+      <span class="page-num">Page 2 of 4</span>
+    </footer>
+  </section>
+
+  <!-- ==================== PAGE 3 ==================== -->
+  <section class="page">
+    <div class="page-content">
+      <div class="running-header">
+        <span class="brand">RADX</span>
+        <span>Pilot Scope, Differentiation &amp; Build Plan</span>
+      </div>
+
+      <div class="section" style="margin-bottom: 2mm;">
+        <div class="kicker">Boundaries</div>
+        <h2>Pilot Scope</h2>
+        <div class="grid-2" style="margin-bottom: 1.8mm;">
+          <div class="card-pine">
+            <h3>Core Pilot</h3>
+            <ul class="clean-list pine-list">
+              <li>Android-to-Android direct discovery and messaging using Google Nearby Connections.</li>
+              <li>One-to-many local room announcements from a verified organiser.</li>
+              <li>One-to-one encrypted private replies between student and organiser.</li>
+              <li>QR-based organiser public-key verification.</li>
+              <li>Local SQLite persistence for the notice feed, outbound queue, and delivery receipts.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Optional Later</h3>
+            <ul class="clean-list">
+              <li>Multi-hop store-and-forward relaying across intermediate student phones.</li>
+              <li>iOS support or cross-platform transport bridging.</li>
+              <li>Optional campus server sync when a phone later regains internet access.</li>
+              <li>Rich media attachments such as PDFs or photos.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card-stone">
+          <p><strong>Honest Scope Note:</strong> This pilot focuses on proving reliable, single-hop phone-to-phone communication in a real campus setting without a server. Keeping the first version narrow avoids over-engineering and ensures the core offline experience works cleanly on standard student Android phones.</p>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="kicker">Comparison</div>
+        <h2>How RADX Differs</h2>
+        <div class="grid-3">
+          <div class="card">
+            <h3>Manyverse</h3>
+            <p>A general-purpose, off-grid social network built on Secure Scuttlebutt (SSB) that syncs full social feeds and profile histories across peers.</p>
+          </div>
+          <div class="card">
+            <h3>Briar</h3>
+            <p>A high-security messaging app designed for activists and journalists, relying on Tor, Bluetooth, and Wi-Fi with strong anonymity guarantees.</p>
+          </div>
+          <div class="card-pine">
+            <h3>RADX's narrower focus</h3>
+            <p>RADX is not trying to replace a full social network or provide Tor-based anonymity. It is purpose-built for short-lived, local campus coordination&mdash;getting an urgent room change to nearby students and letting them ask a quick private question&mdash;with a lightweight UI and minimal setup.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="kicker">Testbench</div>
+        <h2>Hardware Requirements</h2>
+        <div class="grid-3">
+          <div class="card">
+            <h3>Two primary Android phones</h3>
+            <p>One acting as Phone A (Organiser) and one as Phone B (Student) with Bluetooth and Wi-Fi Direct enabled.</p>
+          </div>
+          <div class="card">
+            <h3>Third Android phone</h3>
+            <p>Used to test multi-recipient broadcast and verify that private replies between Phone A and Phone B stay hidden from a third observer.</p>
+          </div>
+          <div class="card">
+            <h3>Development laptop</h3>
+            <p>Used to write TypeScript/React and Kotlin code, compile the Android APK via Capacitor and Android Studio, and inspect logs over ADB.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="kicker">Build Plan</div>
+        <h2>Development Milestones</h2>
+        <table>
+          <thead>
+            <tr>
+              <th class="col-ms">Milestone</th>
+              <th class="col-ms-name">Name</th>
+              <th class="col-ms-deliv">Deliverable</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="col-ms">M1</td>
+              <td class="col-ms-name">Hello Nearby</td>
+              <td class="col-ms-deliv">Basic Capacitor and Kotlin plugin able to discover a second Android phone and exchange a test string over Nearby Connections.</td>
+            </tr>
+            <tr>
+              <td class="col-ms">M2</td>
+              <td class="col-ms-name">Local Feed &amp; Queue</td>
+              <td class="col-ms-deliv">SQLite schema for notices, outbound queue, and delivery receipts wired to the Ionic React UI.</td>
+            </tr>
+            <tr>
+              <td class="col-ms">M3</td>
+              <td class="col-ms-name">Organiser Trust &amp; QR</td>
+              <td class="col-ms-deliv">Android Keystore key generation, QR code display and scanning, and signature verification for organiser announcements.</td>
+            </tr>
+            <tr>
+              <td class="col-ms">M4</td>
+              <td class="col-ms-name">Private Replies &amp; E2E</td>
+              <td class="col-ms-deliv">Encrypted one-to-one reply flow using the reviewed E2E library with explicit delivery acknowledgements.</td>
+            </tr>
+            <tr>
+              <td class="col-ms">M5</td>
+              <td class="col-ms-name">Background &amp; Permission Polish</td>
+              <td class="col-ms-deliv">Graceful handling of Android runtime permissions, battery-friendly discovery toggles, and reconnect recovery.</td>
+            </tr>
+            <tr>
+              <td class="col-ms">M6</td>
+              <td class="col-ms-name">Pilot Test</td>
+              <td class="col-ms-deliv">Field test on campus with three Android phones in a low-signal corridor against the validation checklist.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <footer class="running-footer">
+      <span>Prepared by Vikas &bull; Diploma in Computer Science Engineering</span>
+      <span class="page-num">Page 3 of 4</span>
+    </footer>
+  </section>
+
+  <!-- ==================== PAGE 4 ==================== -->
+  <section class="page">
+    <div class="page-content">
+      <div class="running-header">
+        <span class="brand">RADX</span>
+        <span>Risk Register &amp; Pilot Verification</span>
+      </div>
+
+      <div class="section">
+        <div class="kicker">Risk Register</div>
+        <h2>Risks &amp; Mitigations</h2>
+        <table>
+          <thead>
+            <tr>
+              <th class="col-risk">Risk</th>
+              <th class="col-impact">Impact</th>
+              <th class="col-mitigation">Mitigation</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="col-risk">Google Play Services dependency</td>
+              <td class="col-impact">Nearby Connections relies on Google Play Services, so devices without it or with outdated versions cannot use the transport.</td>
+              <td class="col-mitigation">Target standard campus Android phones with Play Services for the pilot, check availability at launch, and show a clear message if missing.</td>
+            </tr>
+            <tr>
+              <td class="col-risk">Android permissions and background limits</td>
+              <td class="col-impact">Newer Android versions restrict background Bluetooth and Wi-Fi scanning and require multiple runtime permissions, which can block discovery.</td>
+              <td class="col-mitigation">Request only required nearby-device permissions with plain explanations during onboarding, and run active discovery while the session screen is open.</td>
+            </tr>
+            <tr>
+              <td class="col-risk">Battery drain</td>
+              <td class="col-impact">Continuous Bluetooth and Wi-Fi Direct advertising and scanning drains student phone batteries during long events.</td>
+              <td class="col-mitigation">Use Nearby Connections' balanced strategy, stop discovery automatically when leaving a room, and keep payloads small.</td>
+            </tr>
+            <tr>
+              <td class="col-risk">Fake notices and spam</td>
+              <td class="col-impact">Anyone nearby could broadcast misleading room changes if senders are not verified.</td>
+              <td class="col-mitigation">Anchor trust with the organiser's QR public key so unverified messages are clearly separated or ignored, and limit broadcast UI to verified room owners.</td>
+            </tr>
+            <tr>
+              <td class="col-risk">Range and crowding limits</td>
+              <td class="col-impact">Thick concrete walls or many active radios in one hall can reduce link stability and throughput.</td>
+              <td class="col-mitigation">Design for short-range classroom and corridor distances, keep messages text-only, and rely on SQLite queuing with retry and acknowledgement.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="section" style="margin-top: 3mm;">
+        <div class="kicker">Pilot Verification</div>
+        <h2>Validation Checklist</h2>
+        <p class="note-italic">Note: All check results below are intentionally left blank until real on-campus hardware testing is completed.</p>
+        <ul class="checklist">
+          <li>
+            <span class="checkbox-box" aria-hidden="true"></span>
+            <div><strong>Offline discovery:</strong> Phone A and Phone B discover and connect with mobile data, Wi-Fi internet, and cellular radios turned off.</div>
+          </li>
+          <li>
+            <span class="checkbox-box" aria-hidden="true"></span>
+            <div><strong>QR trust verification:</strong> Phone B scans Phone A's QR code and marks subsequent notices from Phone A as verified, while flagging or rejecting unsigned notices.</div>
+          </li>
+          <li>
+            <span class="checkbox-box" aria-hidden="true"></span>
+            <div><strong>Broadcast delivery:</strong> An announcement posted on Phone A appears in Phone B's feed and shows a confirmed delivery receipt only after Phone B acknowledges it.</div>
+          </li>
+          <li>
+            <span class="checkbox-box" aria-hidden="true"></span>
+            <div><strong>Private reply confidentiality:</strong> Phone B sends a private reply to Phone A; Phone A decrypts and reads it, while a third nearby phone cannot read the reply.</div>
+          </li>
+          <li>
+            <span class="checkbox-box" aria-hidden="true"></span>
+            <div><strong>Restart and queue resilience:</strong> A message queued while Phone B is temporarily out of range is saved in SQLite, survives an app restart, and delivers once the link returns.</div>
+          </li>
+          <li>
+            <span class="checkbox-box" aria-hidden="true"></span>
+            <div><strong>Permission and battery sanity:</strong> Fresh installs walk through Android nearby-device permissions cleanly without crashing, and an idle session does not cause abnormal battery drain.</div>
+          </li>
+        </ul>
+
+        <div class="colophon">
+          <span><strong>RADX Pilot Proposal</strong> &bull; Prepared by Vikas (Diploma in CSE)</span>
+          <span>Validation Status: <strong>Pending On-Campus Hardware Testing</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <footer class="running-footer">
+      <span>Prepared by Vikas &bull; Diploma in Computer Science Engineering</span>
+      <span class="page-num">Page 4 of 4</span>
+    </footer>
+  </section>
+
+</body>
+</html>

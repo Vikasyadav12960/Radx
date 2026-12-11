@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RADX — Offline campus network</title>
+<style>
+  :root {
+    --ink: #1C1917;
+    --ink-muted: #57534E;
+    --ink-faint: #8A8279;
+    --accent: #A84A28;
+    --accent-soft: #F7EBE6;
+    --pine: #2D4A3E;
+    --pine-soft: #EAF0ED;
+    --paper: #FAF7F2;
+    --stone: #EFECE6;
+    --border: #DDD6CC;
+    --white: #FFFFFF;
+    --ok: #2F6B4F;
+    --warn: #8A5B12;
+    --serif: Georgia, "Times New Roman", serif;
+    --sans: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    --mono: "Cascadia Mono", "SF Mono", Consolas, "Liberation Mono", monospace;
+    --shadow: 0 1px 2px rgba(28, 25, 23, .06), 0 14px 36px -18px rgba(28, 25, 23, .28);
+    --radius: 12px;
+    --measure: 64ch;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    overflow-x: clip;
+    background: var(--stone);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  a:hover { color: var(--pine); }
+
+  :focus-visible { outline: 2px solid var(--pine); outline-offset: 3px; border-radius: 3px; }
+
+  .wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+
+  /* nav */
+  .nav {
+    border-bottom: 1px solid var(--border);
+    background: color-mix(in srgb, var(--paper) 90%, transparent);
+    backdrop-filter: blur(8px);
+    position: sticky; top: 0; z-index: 20;
+  }
+  .nav-in { display: flex; align-items: center; justify-content: space-between; gap: 20px; height: 62px; }
+  .wordmark { display: flex; align-items: baseline; gap: 10px; text-decoration: none; color: var(--ink); }
+  .wordmark b { font-family: var(--serif); font-size: 22px; }
+  .wordmark span { font-size: 12px; color: var(--ink-faint); }
+  .nav-links { display: flex; gap: 4px; flex-wrap: wrap; }
+  .nav-links a {
+    font-size: 13.5px; color: var(--ink-muted); text-decoration: none;
+    padding: 7px 10px; border-radius: 6px;
+  }
+  .nav-links a:hover { background: var(--white); color: var(--ink); }
+
+  /* hero */
+  .hero { padding: 62px 0 50px; }
+  .chip-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 12.5px; color: var(--pine);
+    background: var(--pine-soft);
+    border: 1px solid color-mix(in srgb, var(--pine) 16%, transparent);
+    padding: 5px 11px; border-radius: 999px;
+  }
+  .chip i { width: 6px; height: 6px; border-radius: 50%; background: var(--pine); display: block; }
+  .chip--off { color: var(--ink-muted); background: var(--white); border-color: var(--border); }
+  .chip--off i { background: var(--accent); }
+
+  .hero h1 {
+    font-family: var(--serif);
+    font-size: clamp(38px, 5.6vw, 64px);
+    line-height: 1.04;
+    letter-spacing: -.02em;
+    font-weight: 700;
+    margin: 22px 0 20px;
+    max-width: 19ch;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+  .hero .lede { font-size: 18.5px; color: var(--ink-muted); max-width: 58ch; margin-bottom: 26px; }
+  .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+
+  .btn {
+    font: inherit; font-size: 14.5px; font-weight: 600;
+    border-radius: 8px; padding: 11px 18px;
+    border: 1px solid transparent; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px;
+    text-decoration: none;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .15s ease;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn--primary { background: var(--accent); color: var(--white); }
+  .btn--primary:hover { background: #8F3D1F; color: var(--white); }
+  .btn--ghost { background: var(--white); border-color: var(--border); color: var(--ink); }
+  .btn--ghost:hover { border-color: var(--ink-muted); }
+  .btn[disabled] { opacity: .45; cursor: not-allowed; }
+  .btn:focus-visible { outline: 2px solid var(--pine); outline-offset: 3px; }
+
+  .hero-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1px; background: var(--border);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden; margin-top: 42px;
+  }
+  .fact { background: var(--white); padding: 17px 20px; }
+  .fact b { display: block; font-family: var(--serif); font-size: 22px; line-height: 1.2; }
+  .fact span { font-size: 12.5px; color: var(--ink-faint); }
+
+  /* sections */
+  section { padding: 62px 0; scroll-margin-top: 74px; }
+  .sec-head { margin-bottom: 28px; max-width: var(--measure); }
+  .sec-label { font-size: 13px; font-weight: 600; color: var(--accent); margin-bottom: 8px; }
+  h2 {
+    font-family: var(--serif);
+    font-size: clamp(26px, 3.3vw, 34px);
+    line-height: 1.15; letter-spacing: -.01em; font-weight: 700;
+    margin-bottom: 12px; text-wrap: balance; overflow-wrap: break-word;
+  }
+  .sec-head p { color: var(--ink-muted); font-size: 16.5px; }
+
+  .band { background: var(--paper); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .band--dark { background: var(--ink); border-color: #000; color: var(--paper); }
+  .band--dark h2 { color: var(--paper); }
+  .band--dark .sec-head p { color: #B8AFA3; }
+  .band--dark .sec-label { color: #D98B63; }
+
+  /* ---------- demo stage ---------- */
+  .stage-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap; margin-bottom: 18px;
+  }
+  .step-rail { display: flex; gap: 6px; flex-wrap: wrap; }
+  .step-dot {
+    font: inherit; font-size: 12.5px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 7px 12px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--white);
+    color: var(--ink-muted); cursor: pointer;
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .step-dot b {
+    font-family: var(--mono); font-size: 11px;
+    width: 17px; height: 17px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--stone); color: var(--ink-muted);
+  }
+  .step-dot[aria-current="step"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .step-dot[aria-current="step"] b { background: var(--accent); color: var(--white); }
+  .step-dot:disabled { cursor: default; opacity: .45; }
+
+  .stage {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .devices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px;
+    padding: 34px 28px 30px;
+    background:
+      radial-gradient(circle at 20% 0%, rgba(168, 74, 40, .05), transparent 60%),
+      radial-gradient(circle at 80% 100%, rgba(45, 74, 62, .06), transparent 60%),
+      var(--paper);
+    justify-items: center;
+  }
+
+  .phone-col { width: 100%; max-width: 300px; display: flex; flex-direction: column; gap: 14px; }
+  .phone-label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .phone-label b { font-size: 13.5px; }
+  .phone-label span { font-size: 11.5px; color: var(--ink-faint); font-family: var(--mono); }
+
+  .phone {
+    background: #221E1A;
+    border-radius: 34px;
+    padding: 9px;
+    box-shadow: 0 2px 4px rgba(0,0,0,.18), 0 22px 40px -22px rgba(0,0,0,.5);
+    position: relative;
+  }
+  .phone::after {
+    content: "";
+    position: absolute;
+    top: 15px; left: 50%; transform: translateX(-50%);
+    width: 62px; height: 5px; border-radius: 3px;
+    background: #3A332C;
+  }
+  .screen {
+    background: var(--white);
+    border-radius: 27px;
+    height: 496px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .screen-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 16px 9px;
+    font-size: 11px; color: var(--ink-faint);
+    border-bottom: 1px solid var(--stone);
+    flex: 0 0 auto;
+  }
+  .screen-bar .offline { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font-weight: 600; }
+  .screen-bar .offline i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+  .screen-body { padding: 16px 16px 18px; flex: 1 1 auto; overflow: hidden; display: flex; flex-direction: column; }
+  .screen-body > :last-child:not(.composer) { margin-top: auto !important; }
+
+  .app-title { font-family: var(--serif); font-size: 19px; margin-bottom: 2px; }
+  .app-sub { font-size: 12px; color: var(--ink-faint); margin-bottom: 16px; }
+
+  .muted-note { font-size: 12.5px; color: var(--ink-faint); line-height: 1.5; }
+
+  /* phone widgets */
+  .qr-box {
+    align-self: center;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    margin: 4px 0 12px;
+  }
+  .qr {
+    width: 132px; height: 132px;
+    display: grid;
+    grid-template-columns: repeat(21, 1fr);
+    grid-auto-rows: 1fr;
+    gap: 1px;
+    background: var(--white);
+  }
+  .qr i { background: transparent; }
+  .qr i.on { background: var(--ink); }
+
+  .fingerprint {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    text-align: center;
+    letter-spacing: .02em;
+  }
+
+  .viewfinder {
+    flex: 1 1 auto;
+    border-radius: 14px;
+    background: #201C18;
+    position: relative;
+    display: grid;
+    place-items: center;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .viewfinder .frame {
+    width: 128px; height: 128px;
+    border: 2px solid rgba(250, 247, 242, .85);
+    border-radius: 16px;
+    position: relative;
+  }
+  .viewfinder .frame::before {
+    content: "";
+    position: absolute;
+    inset: 10px;
+    border-radius: 9px;
+    background: rgba(250, 247, 242, .04);
+  }
+  .viewfinder .frame::after {
+    content: "";
+    position: absolute; left: -2px; right: -2px; top: 50%;
+    height: 2px; background: var(--accent);
+    animation: scan 2.1s ease-in-out infinite;
+  }
+  @keyframes scan { 0%, 100% { top: 6%; } 50% { top: 94%; } }
+
+  .notice {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 14px;
+    background: var(--white);
+    box-shadow: 0 1px 0 rgba(28,25,23,.04);
+    margin-bottom: 11px;
+  }
+  .notice-top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 7px;
+  }
+  .org { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--pine); font-weight: 600; }
+  .tick {
+    width: 13px; height: 13px; border-radius: 50%;
+    background: var(--pine); color: #fff;
+    font-size: 8px; display: grid; place-items: center;
+    font-weight: 700;
+  }
+  .notice p { font-size: 13.5px; line-height: 1.45; }
+  .notice-foot {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11px; color: var(--ink-faint); margin-top: 9px;
+  }
+  .notice-foot time { font-family: var(--mono); }
+
+  .bubble {
+    max-width: 88%;
+    padding: 10px 12px;
+    border-radius: 14px;
+    font-size: 13px;
+    line-height: 1.45;
+    margin-bottom: 9px;
+  }
+  .bubble--me { align-self: flex-end; background: var(--accent); color: var(--white); border-bottom-right-radius: 4px; }
+  .bubble--them { align-self: flex-start; background: var(--stone); border-bottom-left-radius: 4px; }
+  .bubble-meta { font-size: 10.5px; opacity: .75; margin-top: 4px; display: flex; align-items: center; gap: 5px; }
+
+  .composer {
+    margin-top: 0;
+    margin-bottom: auto;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    background: var(--white);
+  }
+  .composer p { font-size: 13px; color: var(--ink); min-height: 40px; }
+  .composer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+  .pill-btn {
+    font: inherit; font-size: 11.5px; font-weight: 600;
+    background: var(--accent); color: #fff;
+    border: none; border-radius: 7px; padding: 7px 12px;
+    cursor: default;
+  }
+  .lock-note { font-size: 10.5px; color: var(--ink-faint); display: inline-flex; align-items: center; gap: 4px; }
+
+  .status-line {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 12px; color: var(--ink-muted);
+    padding: 9px 11px;
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    margin-top: 10px;
+  }
+  .status-line .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-faint); flex: 0 0 auto; }
+  .status-line.ok { background: var(--pine-soft); border-color: color-mix(in srgb, var(--pine) 18%, transparent); color: var(--pine); }
+  .status-line.ok .dot { background: var(--pine); }
+  .status-line.busy { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--accent); }
+  .status-line.busy .dot { background: var(--accent); animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+
+  .empty {
+    flex: 1 1 auto; display: grid; place-items: center;
+    text-align: center; padding: 20px; gap: 8px;
+  }
+  .empty .glyph {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--stone); margin: 0 auto 10px;
+    display: grid; place-items: center;
+    font-size: 18px; color: var(--ink-faint);
+  }
+
+  /* stage footer */
+  .stage-foot {
+    border-top: 1px solid var(--border);
+    padding: 20px 24px 22px;
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 20px; flex-wrap: wrap;
+    background: var(--white);
+  }
+  .caption { max-width: 62ch; }
+  .caption b { display: block; font-size: 15px; margin-bottom: 4px; }
+  .caption p { font-size: 14px; color: var(--ink-muted); }
+  .stage-controls { display: flex; gap: 8px; align-items: center; }
+
+  /* cards / grids */
+  .grid { display: grid; gap: 18px; align-items: start; }
+  .g2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+  .g3 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    min-width: 0;
+  }
+  .card h3 { font-family: var(--serif); font-size: 18px; margin-bottom: 8px; }
+  .card p { font-size: 14.5px; color: var(--ink-muted); }
+  .card p + p { margin-top: 9px; }
+  .card .n { font-family: var(--mono); font-size: 11.5px; color: var(--accent); display: block; margin-bottom: 8px; }
+
+  .flow { display: grid; }
+  .flow-step {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 14px;
+    padding: 15px 0;
+    border-top: 1px solid var(--border);
+  }
+  .flow-step:first-child { border-top: none; padding-top: 0; }
+  .flow-step b {
+    display: grid; place-items: center;
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--pine-soft); color: var(--pine);
+    font-size: 12.5px; font-family: var(--mono);
+  }
+  .flow-step h4 { font-size: 15px; margin-bottom: 3px; }
+  .flow-step p { font-size: 14px; color: var(--ink-muted); }
+
+  /* table */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--white); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 620px; }
+  thead th {
+    text-align: left; font-weight: 600; font-size: 12.5px; color: var(--ink-faint);
+    padding: 13px 16px; border-bottom: 1px solid var(--border); background: var(--paper);
+    white-space: nowrap;
+  }
+  tbody td { padding: 13px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody td:first-child { font-weight: 600; white-space: nowrap; }
+
+  /* dark grid */
+  .dark-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+  .dark-grid h3 { font-family: var(--serif); font-size: 17px; margin-bottom: 6px; color: var(--paper); }
+  .dark-grid p { font-size: 14.5px; color: #B8AFA3; }
+
+  /* scope lists */
+  .scope { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .scope ul { list-style: none; display: grid; gap: 9px; margin-top: 12px; }
+  .scope li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 9px; font-size: 14px; color: var(--ink-muted); }
+  .scope li i { font-style: normal; color: var(--pine); font-weight: 700; line-height: 1.5; }
+  .scope li.later i { color: var(--ink-faint); }
+  .note-strip {
+    margin-top: 20px;
+    border-left: 3px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+    color: var(--ink);
+    max-width: var(--measure);
+  }
+
+  /* milestones */
+  .miles { display: grid; gap: 0; border-top: 1px solid var(--border); }
+  .mile {
+    display: grid;
+    grid-template-columns: 40px 240px minmax(0, 1fr);
+    gap: 16px;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--border);
+    align-items: baseline;
+  }
+  .mile .id { font-family: var(--mono); font-size: 12.5px; color: var(--accent); }
+  .mile b { font-size: 15px; }
+  .mile p { font-size: 14px; color: var(--ink-muted); }
+
+  /* checklist */
+  .checks { display: grid; gap: 12px; }
+  @media (min-width: 860px) { .checks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .check {
+    display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px;
+    align-items: start; padding: 14px 16px;
+    background: var(--white); border: 1px solid var(--border); border-radius: 9px;
+  }
+  .check .box { width: 16px; height: 16px; border: 1.5px solid var(--ink-faint); border-radius: 3px; margin-top: 3px; }
+  .check b { font-size: 14.5px; }
+  .check p { font-size: 13.5px; color: var(--ink-muted); }
+
+  footer {
+    border-top: 1px solid var(--border);
+    background: var(--paper);
+    padding: 32px 0 40px;
+    font-size: 13.5px;
+    color: var(--ink-muted);
+  }
+  .foot-in { display: flex; gap: 18px; justify-content: space-between; flex-wrap: wrap; }
+  .foot-links { display: flex; gap: 16px; flex-wrap: wrap; }
+  footer a { color: var(--ink-muted); }
+  footer a:hover { color: var(--accent); }
+
+  @media (min-width: 1400px) {
+    .wrap { max-width: 1240px; }
+    .hero h1 { max-width: 24ch; }
+  }
+
+  @media (max-width: 860px) {
+    .devices { gap: 28px; padding: 24px 16px; }
+    .mile { grid-template-columns: 44px minmax(0, 1fr); gap: 10px; }
+    .mile p { grid-column: 2; }
+  }
+  @media (max-width: 720px) {
+    .wrap { padding: 0 18px; }
+    .hero { padding: 42px 0 34px; }
+    section { padding: 46px 0; }
+    .nav-links { display: none; }
+    .devices { grid-template-columns: minmax(0, 1fr); }
+    .phone-col { max-width: 320px; margin: 0 auto; }
+    .hero-facts { grid-template-columns: minmax(0, 1fr); }
+    .screen { height: 580px; }
+    .screen { height: 470px; }
+    .stage-foot { flex-direction: column; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: .001ms !important; animation-iteration-count: 1 !important; }
+    .btn, .step-dot { transition: none !important; }
+  }
+
+  /* ---------- print / pdf ---------- */
+  .print-steps { display: none; }
+
+  @page { size: A4; margin: 11mm 12mm; }
+
+  @media print {
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+    html, body { background: var(--white); font-size: 9.5pt; line-height: 1.4; }
+
+    .nav, .stage, .hero-actions, .step-rail, .stage-controls { display: none !important; }
+
+    .wrap { max-width: none; padding: 0; }
+    .hero { padding: 0 0 6mm; }
+    .chip-row { margin-bottom: 0; }
+    .chip { font-size: 8pt; padding: 3px 8px; }
+    .hero h1 { font-size: 25pt; margin: 4mm 0 3mm; max-width: 20ch; }
+    .hero .lede { font-size: 9.5pt; margin-bottom: 0; max-width: 150mm; }
+    .hero-facts { margin-top: 5mm; }
+    .fact { padding: 2.5mm 4mm; }
+    .fact b { font-size: 12pt; }
+    .fact span { font-size: 7.5pt; }
+
+    section { padding: 5mm 0; }
+    .band { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .sec-label { font-size: 8pt; margin-bottom: 1mm; }
+    h2 { font-size: 16pt; margin-bottom: 1.5mm; }
+    .sec-head { margin-bottom: 4mm; }
+    .sec-head p { font-size: 9pt; }
+
+    #design, #scope, #risks { break-before: auto; }
+    #problem { break-before: auto; }
+    .print-steps { break-before: auto; }
+    .sec-head, h2 { break-after: avoid; }
+
+    .hero, .print-step, .card, .check, .mile, .note-strip, .table-wrap, .dark-grid > div {
+      break-inside: avoid;
+    }
+
+    .print-steps { display: block; }
+    .print-step { padding: 0 0 4mm; margin-bottom: 0; }
+    .print-step + .print-step { border-top: 1px solid var(--border); padding-top: 4mm; }
+    .print-step--new { border-top: 1px solid var(--border); }
+    .print-cap { margin-bottom: 2.5mm; max-width: 160mm; }
+    .print-cap b { display: block; font-family: var(--serif); font-size: 11.5pt; margin-bottom: 1mm; }
+    .print-cap p { font-size: 8.5pt; color: var(--ink-muted); line-height: 1.35; }
+
+    .devices { padding: 0; background: none; gap: 8mm; }
+    .phone-col { max-width: 58mm; gap: 2mm; }
+    .phone-label b, .phone-label span { font-size: 7.5pt; }
+    .phone { padding: 4px; border-radius: 20px; box-shadow: none; }
+    .phone::after { display: none; }
+    .screen { height: 92mm; border-radius: 16px; }
+    .screen-bar { padding: 9px 8px 5px; font-size: 7pt; border-bottom-color: var(--stone); }
+    .screen-body { padding: 7px 8px 9px; }
+    .app-title { font-size: 11pt; margin-bottom: 0; }
+    .app-sub { font-size: 7pt; margin-bottom: 6px; }
+    .qr-box { padding: 4px; margin: 0 0 5px; }
+    .qr { width: 72px; height: 72px; gap: .6px; }
+    .fingerprint, .muted-note, .notice p, .bubble, .status-line { font-size: 7pt; line-height: 1.35; }
+    .notice { padding: 6px 7px; margin-bottom: 5px; border-radius: 8px; }
+    .notice-top { margin-bottom: 3px; }
+    .org, .notice-foot, .bubble-meta, .composer p, .lock-note, .pill-btn { font-size: 7.2pt; }
+    .notice-foot { margin-top: 4px; }
+    .viewfinder { min-height: 42mm; margin-bottom: 6px; }
+    .viewfinder .frame { width: 62px; height: 62px; }
+    .bubble { max-width: 92%; padding: 5px 7px; margin-bottom: 4px; border-radius: 9px; }
+    .status-line { padding: 4px 6px; margin-top: 5px; border-radius: 6px; }
+    .composer { padding: 6px; border-radius: 8px; }
+    .composer p { min-height: 20px; }
+    .composer-row { margin-top: 3px; }
+    .pill-btn { padding: 3px 6px; }
+    .empty .glyph { width: 26px; height: 26px; font-size: 12px; margin-bottom: 4px; }
+
+    .g2, .g3, .scope { gap: 5mm; }
+    .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card { padding: 4mm; }
+    .card h3 { font-size: 11pt; margin-bottom: 1.5mm; }
+    .card p, .flow-step p, .scope li { font-size: 8.5pt; }
+    .flow-step { padding: 2mm 0; grid-template-columns: 24px minmax(0, 1fr); gap: 3mm; }
+    .flow-step b { width: 18px; height: 18px; font-size: 8pt; }
+    .flow-step h4 { font-size: 9pt; margin-bottom: .5mm; }
+    .scope ul { gap: 1.6mm; margin-top: 2mm; }
+    .note-strip { padding: 2.5mm 3.5mm; margin-top: 4mm; font-size: 8.5pt; }
+
+    table { min-width: 0; font-size: 8pt; }
+    thead th, tbody td { padding: 1.6mm 2.5mm; }
+    .mile { padding: 1.8mm 0; grid-template-columns: 12mm minmax(32mm, .45fr) minmax(0, 1fr); gap: 4mm; }
+    .mile b { font-size: 9pt; }
+    .mile p { font-size: 8.5pt; }
+    .check { padding: 2mm 3mm; }
+    .check b { font-size: 9pt; }
+    .check p { font-size: 8pt; }
+    .checks { gap: 2mm; }
+
+    .band--dark { background: var(--ink) !important; }
+    .dark-grid { gap: 5mm; }
+    .dark-grid h3 { font-size: 10pt; }
+    .dark-grid p { font-size: 8.5pt; }
+
+    footer { padding: 5mm 0 0; border-top: 1px solid var(--border); font-size: 7.5pt; }
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="wordmark" href="#top"><b>RADX</b><span>offline campus network</span></a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#demo">Demo</a>
+      <a href="#problem">Problem</a>
+      <a href="#design">Design</a>
+      <a href="#scope">Scope</a>
+      <a href="#plan">Plan</a>
+      <a href="#risks">Risks</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <div class="wrap hero">
+    <div class="chip-row">
+      <span class="chip"><i></i> Android first</span>
+      <span class="chip chip--off"><i></i> No mobile data, no Wi-Fi internet, no server</span>
+    </div>
+    <h1>The message arrives when the network doesn't.</h1>
+    <p class="lede">
+      RADX is an offline app for campus announcements. An organiser posts a room
+      change once; nearby phones receive it directly over local radio, and a
+      student can ask a private question back on the same link.
+    </p>
+    <div class="hero-actions">
+      <button class="btn btn--primary" id="start-demo" type="button">Walk through the demo</button>
+      <a class="btn btn--ghost" href="#design">See the design</a>
+    </div>
+
+    <div class="hero-facts">
+      <div class="fact"><b>One QR scan</b><span>to join a session and trust the organiser</span></div>
+      <div class="fact"><b>Two radios</b><span>Bluetooth and Wi-Fi Direct, no internet</span></div>
+      <div class="fact"><b>No server</b><span>in the message path; Play Services needed</span></div>
+    </div>
+  </div>
+
+  <section id="demo" class="band">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="sec-label">Walkthrough</p>
+        <h2>Room 104 became Lab 2</h2>
+        <p>
+          Ten minutes before a Python workshop, the room changes and the building
+          has no signal. Step through what each phone does, from the QR scan to the
+          private reply. The screens show the intended interface, not a recording.
+        </p>
+      </div>
+
+      <div class="stage-head">
+        <div class="step-rail" role="group" aria-label="Demo step">
+          <button class="step-dot" type="button" data-step="0"><b>1</b> Join</button>
+          <button class="step-dot" type="button" data-step="1"><b>2</b> Post</button>
+          <button class="step-dot" type="button" data-step="2"><b>3</b> Receive</button>
+          <button class="step-dot" type="button" data-step="3"><b>4</b> Ask</button>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div class="devices">
+          <div class="phone-col">
+            <div class="phone-label"><b>Organiser</b><span>Phone A</span></div>
+            <div class="phone"><div class="screen">
+              <div class="screen-bar"><span class="offline"><i></i> No network</span><span>RADX</span></div>
+              <div class="screen-body" id="screen-a"></div>
+            </div></div>
+          </div>
+          <div class="phone-col">
+            <div class="phone-label"><b>Student</b><span>Phone B</span></div>
+            <div class="phone"><div class="screen">
+              <div class="screen-bar"><span class="offline"><i></i> No network</span><span>RADX</span></div>
+              <div class="screen-body" id="screen-b"></div>
+            </div></div>
+          </div>
+        </div>
+
+        <div class="stage-foot">
+          <div class="caption">
+            <b id="cap-title">Join the session</b>
+            <p id="cap-body">The organiser starts a session. Their phone shows a QR code carrying the public key fingerprint, and the student scans it once.</p>
+          </div>
+          <div class="stage-controls">
+            <button class="btn btn--ghost" id="prev" type="button">Back</button>
+            <button class="btn btn--primary" id="next" type="button">Next step</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="print-steps" id="print-steps" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section id="problem">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="sec-label">Why this exists</p>
+        <h2>Thick walls beat group chats</h2>
+        <p>
+          Basement labs, lecture halls and crowded event blocks often kill mobile data.
+          When a class moves at the last minute, the message that matters is the
+          one that never gets sent.
+        </p>
+      </div>
+
+      <div class="grid g2">
+        <article class="card">
+          <span class="n">The situation</span>
+          <h3>A room change nobody hears</h3>
+          <p>
+            A WhatsApp message sits unsent, or reaches only the few students near a
+            window. The organiser ends up shouting down a corridor or sending people
+            door to door to find the group.
+          </p>
+        </article>
+        <article class="card">
+          <span class="n">The requirement</span>
+          <h3>Works with no internet</h3>
+          <p>
+            The fix cannot assume a server, a campus login or an internet link. It
+            has to run on ordinary student Android phones in the same building, on
+            Bluetooth and Wi-Fi Direct alone.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="design" class="band">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="sec-label">Design</p>
+        <h2>Four layers, no middleman</h2>
+        <p>
+          Every phone is a peer. There is no central service to host, pay for, or
+          keep alive during an outage.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th scope="col">Layer</th><th scope="col">Technology</th><th scope="col">Responsibility</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Interface</td>
+              <td>Ionic React with TypeScript, packaged by Capacitor</td>
+              <td>Notice feed, announcement composer, QR scanner and private reply threads.</td>
+            </tr>
+            <tr>
+              <td>Transport</td>
+              <td>Kotlin plugin over Google Nearby Connections</td>
+              <td>Finds nearby phones over Bluetooth and Wi-Fi Direct, connects them and exchanges small payloads.</td>
+            </tr>
+            <tr>
+              <td>Storage</td>
+              <td>SQLite on the device</td>
+              <td>Keeps notices, the outbound queue and delivery receipts so nothing is lost on a restart.</td>
+            </tr>
+            <tr>
+              <td>Trust</td>
+              <td>Android Keystore with an established encryption library</td>
+              <td>Holds device keys and encrypts private replies end-to-end.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid g2" style="margin-top:22px">
+        <article class="card">
+          <h3>How delivery is confirmed</h3>
+          <div class="flow" style="margin-top:12px">
+            <div class="flow-step"><b>1</b><div><h4>Saved before sending</h4><p>The message is written to local storage as pending before any radio work begins.</p></div></div>
+            <div class="flow-step"><b>2</b><div><h4>Queued for the link</h4><p>It waits in the outbound queue until a connection to the target phone exists.</p></div></div>
+            <div class="flow-step"><b>3</b><div><h4>Sent over the radio</h4><p>The payload crosses Bluetooth or Wi-Fi Direct and the receiver stores it.</p></div></div>
+            <div class="flow-step"><b>4</b><div><h4>Acknowledged, then delivered</h4><p>Only when the receipt comes back does the sender mark it delivered.</p></div></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <h3>Trust without accounts</h3>
+          <p>
+            The organiser's phone shows a QR code holding a public key fingerprint.
+            Students scan it once, which pins the key to whoever showed the code.
+            Every later notice signed by that key is marked verified in the feed.
+          </p>
+          <p>
+            Replies are encrypted end-to-end with keys kept in the Android Keystore.
+            Other students in the same hall cannot read them, and no phone number,
+            email address or cloud account is involved.
+          </p>
+          <p>
+            An unsigned notice is visibly untrusted, so a misleading one is easy to
+            tell apart from a signed notice.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="scope">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="sec-label">Scope</p>
+        <h2>Small on purpose</h2>
+        <p>
+          The pilot is designed to prove one thing well: a reliable single-hop message from one
+          organiser phone to the students nearby.
+        </p>
+      </div>
+
+      <div class="scope">
+        <article class="card">
+          <h3>In the pilot</h3>
+          <ul>
+            <li><i>+</i> Android-to-Android discovery and messaging over Nearby Connections</li>
+            <li><i>+</i> One verified organiser broadcasting to nearby students</li>
+            <li><i>+</i> Encrypted one-to-one private replies</li>
+            <li><i>+</i> QR-based verification of the organiser</li>
+            <li><i>+</i> Local queue, feed and delivery receipts in SQLite</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Deliberately later</h3>
+          <ul>
+            <li class="later"><i>–</i> Relaying messages through intermediate phones</li>
+            <li class="later"><i>–</i> iOS, or bridging between platforms</li>
+            <li class="later"><i>–</i> Syncing to a campus server once a phone has internet</li>
+            <li class="later"><i>–</i> Photos, PDFs and other attachments</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="note-strip">
+        <b>Honest scope note.</b> Keeping the first version narrow avoids
+        over-engineering. Multi-hop relaying and media attachments are tempting, and
+        both would delay the only thing that matters: proving the offline message
+        arrives on a standard student phone. Delivery also assumes both phones have
+        RADX open on the session screen; a background scanning service is out of scope.
+      </div>
+    </div>
+  </section>
+
+  <section id="plan" class="band">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="sec-label">Build plan</p>
+        <h2>Six milestones to a field test</h2>
+        <p>Each stage ends with something that can be demonstrated in the corridor.</p>
+      </div>
+
+      <div class="miles">
+        <div class="mile"><span class="id">M1</span><b>Hello Nearby</b><p>A Capacitor app and Kotlin plugin that find a second phone and exchange a test string.</p></div>
+        <div class="mile"><span class="id">M2</span><b>Local feed and queue</b><p>SQLite schema for notices, outbound messages and receipts, wired into the interface.</p></div>
+        <div class="mile"><span class="id">M3</span><b>Organiser trust</b><p>Key generation in the Keystore, QR display and scanning, signature checks on notices.</p></div>
+        <div class="mile"><span class="id">M4</span><b>Private replies</b><p>Encrypted one-to-one thread with explicit delivery acknowledgements.</p></div>
+        <div class="mile"><span class="id">M5</span><b>Permissions and battery</b><p>Runtime permissions explained plainly, discovery that stops on exit, reconnect recovery.</p></div>
+        <div class="mile"><span class="id">M6</span><b>Pilot test</b><p>Three phones, one low-signal corridor, results recorded against the checklist.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="risks" class="band--dark band">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="sec-label">Risks</p>
+        <h2>What could go wrong</h2>
+        <p>Named early, because a panel will ask.</p>
+      </div>
+
+      <div class="dark-grid">
+        <div><h3>Play Services dependency</h3><p>Nearby Connections needs Google Play Services. Old or missing versions cannot take part; the app must check at launch and say so.</p></div>
+        <div><h3>Background limits</h3><p>Newer Android versions throttle background scanning. Discovery has to run visibly, while the session screen is open.</p></div>
+        <div><h3>Battery drain</h3><p>Advertising and scanning run constantly and use up battery charge. Balanced strategy, small payloads and stopping on exit are part of the design.</p></div>
+        <div><h3>Fake notices</h3><p>Anyone nearby can broadcast. The QR-pinned organiser key is what separates a room change from a rumour.</p></div>
+        <div><h3>Walls and crowding</h3><p>Concrete walls and dozens of active radios can cut throughput. Short distances and text-only payloads are the safe envelope.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="checklist">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="sec-label">Field test</p>
+        <h2>Field test checklist</h2>
+        <p>
+          These stay unticked until they are tried on real hardware in a real
+          building. A plan that pre-ticks its own boxes convinces nobody.
+        </p>
+      </div>
+
+      <div class="checks">
+        <div class="check"><span class="box" aria-hidden="true"></span><div><b>Offline discovery</b><p>Both phones connect with mobile data, Wi-Fi internet and cellular radios switched off.</p></div></div>
+        <div class="check"><span class="box" aria-hidden="true"></span><div><b>Foreground delivery</b><p>Time from post to receipt is measured with both phones on the session screen, the case this pilot supports.</p></div></div>
+        <div class="check"><span class="box" aria-hidden="true"></span><div><b>Trust verification</b><p>Scanning the QR marks later notices as verified, and unsigned notices are rejected.</p></div></div>
+        <div class="check"><span class="box" aria-hidden="true"></span><div><b>Broadcast delivery</b><p>The announcement appears in the student feed and shows a receipt only after acknowledgement.</p></div></div>
+        <div class="check"><span class="box" aria-hidden="true"></span><div><b>Reply confidentiality</b><p>A third phone nearby cannot read the private reply between student and organiser.</p></div></div>
+        <div class="check"><span class="box" aria-hidden="true"></span><div><b>Queue resilience</b><p>A message queued out of range survives a restart and delivers when the link returns.</p></div></div>
+        <div class="check"><span class="box" aria-hidden="true"></span><div><b>Permission and battery sanity</b><p>A fresh install walks through permissions without crashing, and an idle session does not drain the battery.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <p>RADX · an offline app for campus announcements · Vikas, Diploma in Computer Science Engineering</p>
+    <div class="foot-links">
+      <a href="proposal.html">Proposal</a>
+      <a href="radx.pdf">PDF</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  var STEPS = [
+    {
+      title: 'Join the session',
+      body: 'The organiser starts a session. Their phone shows a QR code carrying the public key fingerprint, and the student scans it once.',
+      a: function () { return [
+        '<h3 class="app-title">Session</h3>',
+        '<p class="app-sub">Python workshop · Room 104</p>',
+        '<div class="qr-box"><div class="qr" data-qr="1"></div></div>',
+        '<p class="fingerprint">7C:3A:B1:D9:4E:02</p>',
+        '<p class="muted-note" style="text-align:center;margin-top:10px">Students scan this to join and to pin your key.</p>',
+        '<div class="status-line busy"><i class="dot"></i> Waiting for students nearby</div>'
+      ].join(''); },
+      b: function () { return [
+        '<h3 class="app-title">Nearby</h3>',
+        '<p class="app-sub">Scan the organiser code</p>',
+        '<div class="viewfinder"><div class="frame"></div></div>',
+        '<div class="status-line busy"><i class="dot"></i> Looking for a code</div>'
+      ].join(''); }
+    },
+    {
+      title: 'Post the notice',
+      body: 'The room changes. The organiser types the notice once and broadcasts it to the phones in the session.',
+      a: function () { return [
+        '<h3 class="app-title">New notice</h3>',
+        '<p class="app-sub">Broadcast to nearby students</p>',
+        '<div class="composer">',
+        '<p>Python workshop moved to Lab 2, second floor. Start time unchanged.</p>',
+        '<div class="composer-row"><span class="lock-note">Signed with your key</span><span class="pill-btn">Broadcast</span></div>',
+        '</div>',
+        '<div class="status-line"><i class="dot"></i> Saved as pending</div>',
+        '<div class="status-line busy" style="margin-top:8px"><i class="dot"></i> Sending over local radio</div>'
+      ].join(''); },
+      b: function () { return [
+        '<h3 class="app-title">Nearby</h3>',
+        '<p class="app-sub">Lab block · 2 phones in range</p>',
+        '<div class="empty"><div><div class="glyph">◎</div><p class="muted-note">Joined the session.<br>Waiting for the first notice.</p></div></div>'
+      ].join(''); }
+    },
+    {
+      title: 'Receive and confirm',
+      body: 'The notice lands on the student phone with the verified mark. That phone sends back a receipt, and only then does the organiser see it marked delivered.',
+      a: function () { return [
+        '<h3 class="app-title">Session</h3>',
+        '<p class="app-sub">Notice sent</p>',
+        '<div class="notice">',
+        '<div class="notice-top"><span class="org">Python workshop <span class="tick">✓</span></span><time style="font-size:10.5px;color:var(--ink-faint)">now</time></div>',
+        '<p>Moved to Lab 2, second floor. Start time unchanged.</p>',
+        '</div>',
+        '<div class="status-line ok"><i class="dot"></i> Delivered · acknowledged by 1 phone</div>',
+        '<p class="muted-note" style="margin-top:12px">No receipt, no delivered. If the link drops, the message stays pending.</p>'
+      ].join(''); },
+      b: function () { return [
+        '<h3 class="app-title">Feed</h3>',
+        '<p class="app-sub">Verified organiser</p>',
+        '<div class="notice">',
+        '<div class="notice-top"><span class="org">Python workshop <span class="tick">✓</span></span><time style="font-size:10.5px;color:var(--ink-faint)">now</time></div>',
+        '<p>Moved to Lab 2, second floor. Start time unchanged.</p>',
+        '<div class="notice-foot"><span>✓</span><span>Verified · received offline</span></div>',
+        '</div>',
+        '<div class="status-line ok" style="margin-top:auto"><i class="dot"></i> Receipt sent back to organiser</div>'
+      ].join(''); }
+    },
+    {
+      title: 'Ask privately',
+      body: 'The student needs a detail the rest of the room does not, so the question is encrypted to the organiser only.',
+      a: function () { return [
+        '<h3 class="app-title">Private</h3>',
+        '<p class="app-sub">Reply from a student</p>',
+        '<div class="bubble bubble--them">Are there spare power sockets in Lab 2?<div class="bubble-meta">Decrypted · sender verified</div></div>',
+        '<div class="bubble bubble--me">Yes, four along the window wall.<div class="bubble-meta">Encrypted · sent</div></div>',
+        '<div class="status-line ok" style="margin-top:auto"><i class="dot"></i> Delivered to one phone</div>'
+      ].join(''); },
+      b: function () { return [
+        '<h3 class="app-title">Ask privately</h3>',
+        '<p class="app-sub">Only the organiser can read this</p>',
+        '<div class="bubble bubble--me">Are there spare power sockets in Lab 2?<div class="bubble-meta">Encrypted to the organiser only</div></div>',
+        '<div class="bubble bubble--them">Yes, four along the window wall.<div class="bubble-meta">Verified reply</div></div>',
+        '<div class="status-line ok" style="margin-top:auto"><i class="dot"></i> Delivered · not visible to the room</div>'
+      ].join(''); }
+    }
+  ];
+
+  var index = 0;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function buildQr() {
+    var cells = [];
+    var seed = 7;
+    function rnd() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+    for (var y = 0; y < 21; y++) {
+      for (var x = 0; x < 21; x++) {
+        var on = rnd() > 0.52;
+        var finder = (x < 7 && y < 7) || (x > 13 && y < 7) || (x < 7 && y > 13);
+        var ring = finder && (x < 7 && y < 7 ? (x === 0 || y === 0 || x === 6 || y === 6 || (x > 1 && x < 5 && y > 1 && y < 5)) :
+                              x > 13 && y < 7 ? (x === 14 || y === 0 || x === 20 || y === 6 || (x > 15 && x < 19 && y > 1 && y < 5)) :
+                              (x === 0 || y === 14 || x === 6 || y === 20 || (x > 1 && x < 5 && y > 15 && y < 19)));
+        cells.push('<i class="' + ((finder ? ring : on) ? 'on' : '') + '"></i>');
+      }
+    }
+    return cells.join('');
+  }
+
+  function render() {
+    var step = STEPS[index];
+    var a = document.getElementById('screen-a');
+    var b = document.getElementById('screen-b');
+
+    a.innerHTML = step.a();
+    b.innerHTML = step.b();
+
+    var qr = a.querySelector('[data-qr]');
+    if (qr) { qr.innerHTML = buildQr(); }
+
+    document.getElementById('cap-title').textContent = step.title;
+    document.getElementById('cap-body').textContent = step.body;
+
+    Array.prototype.forEach.call(document.querySelectorAll('.step-dot'), function (dot) {
+      var n = Number(dot.getAttribute('data-step'));
+      if (n === index) { dot.setAttribute('aria-current', 'step'); }
+      else { dot.removeAttribute('aria-current'); }
+    });
+
+    document.getElementById('prev').disabled = index === 0;
+    document.getElementById('next').textContent = index === STEPS.length - 1 ? 'Restart' : 'Next step';
+  }
+
+  function go(n) {
+    if (n < 0) { n = 0; }
+    if (n >= STEPS.length) { n = 0; }
+    index = n;
+    render();
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.step-dot'), function (dot) {
+    dot.addEventListener('click', function () { go(Number(dot.getAttribute('data-step'))); });
+  });
+
+  document.getElementById('next').addEventListener('click', function () {
+    go(index === STEPS.length - 1 ? 0 : index + 1);
+  });
+  document.getElementById('prev').addEventListener('click', function () { go(index - 1); });
+
+  document.getElementById('start-demo').addEventListener('click', function () {
+    go(0);
+    document.getElementById('demo').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  });
+
+  try {
+    var requested = new URLSearchParams(window.location.search).get('step');
+    if (requested !== null) {
+      var n = Math.min(Math.max(parseInt(requested, 10) || 1, 1), STEPS.length) - 1;
+      index = n;
+    }
+  } catch (err) { /* keep the first step */ }
+
+  function buildPrintSteps() {
+    var host = document.getElementById('print-steps');
+    if (!host) { return; }
+
+    var html = '';
+    STEPS.forEach(function (step, i) {
+      html += '<div class="print-step' + (i === 2 ? ' print-step--new' : '') + '">' +
+        '<div class="print-cap"><b>' + (i + 1) + ' · ' + step.title + '</b><p>' + step.body + '</p></div>' +
+        '<div class="devices">' +
+          '<div class="phone-col"><div class="phone-label"><b>Organiser</b><span>Phone A</span></div>' +
+            '<div class="phone"><div class="screen"><div class="screen-bar"><span class="offline"><i></i> No network</span><span>RADX</span></div>' +
+            '<div class="screen-body">' + step.a() + '</div></div></div></div>' +
+          '<div class="phone-col"><div class="phone-label"><b>Student</b><span>Phone B</span></div>' +
+            '<div class="phone"><div class="screen"><div class="screen-bar"><span class="offline"><i></i> No network</span><span>RADX</span></div>' +
+            '<div class="screen-body">' + step.b() + '</div></div></div></div>' +
+        '</div>' +
+      '</div>';
+    });
+
+    host.innerHTML = html;
+
+    Array.prototype.forEach.call(host.querySelectorAll('[data-qr]'), function (el) {
+      el.innerHTML = buildQr();
+    });
+  }
+
+  render();
+  buildPrintSteps();
+</script>
+</body>
+</html>

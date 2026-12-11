@@ -1,1 +1,13 @@
 /target
+__pycache__/
+*.key
+*.pem
+*.csr
+*.srl
+
+node_modules/
+Thumbs.db
+.DS_Store
+*.log
+*.tmp
+.hallmark/
