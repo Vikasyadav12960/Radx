@@ -3,10 +3,10 @@
 | Version | Scope | Status |
 |---|---|---|
 | 0.1.0 | Rust CLI, binary envelope, UDP transport, unit and integration tests, Windows loopback | Implemented and verified on Windows GNU. MSVC installation pending on the reference machine |
-| 0.2.0 | Two-device interoperability, opt-in discovery, peer state and bidirectional sessions | Planned. Add correlated ACKs, bounded retries with backoff, timeout and delivery reporting |
+| 0.2.0-rc.1 | Explicitly addressed TLS messaging, node certificates and correlated ACKs | Implemented. Windows loopback verified. Two-device acceptance, discovery and automatic retries remain open |
 | 0.3.0 | Wi-Fi Direct and local AP compatibility, adapter diagnostics, physical link measurements | Planned. Test driver support and private-network firewall behavior per machine |
-| 0.4.0 | Verified device identities and end-to-end encryption | Planned. Select reviewed protocols and libraries for Ed25519 identity, X25519 key agreement and authenticated encryption. Specify trust bootstrap, key storage, key rotation, nonce uniqueness and replay windows |
-| 0.5.0 | Reconnection, persistent outbound queues and transport selection | Planned. Measure candidate links, investigate TCP and Bluetooth/BLE, and add bounded fragmentation/reassembly for constrained transports |
+| 0.4.0 | Expanded identity lifecycle | Private-CA TLS identity and encryption shipped in the release candidate. Automated enrollment and individual certificate revocation remain open |
+| 0.5.0 | Reconnection, persistent outbound queues and transport selection | Planned. Measure candidate links, investigate Bluetooth/BLE, and add bounded fragmentation/reassembly for constrained transports |
 | 0.6.0 | Offline dashboard | Planned. Local-only access, peer directory, messages, topology, inspection, signal/latency/loss, encryption, delivery history, range tests and configuration |
 | 0.7.0 | Multi-hop messaging | Planned. Explicit relay opt-in, route discovery, loop prevention, storage bounds and store-and-forward delivery |
 | 1.0.0 | Stable release | Planned. Interoperability matrix, range evidence, security audit, performance review and Windows distribution |
