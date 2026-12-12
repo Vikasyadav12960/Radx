@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0-rc.1
+
+* Added mutually authenticated TLS 1.3 for network messaging, certificate-bound node IDs, bounded connection handling and correlated receiver receipts.
+* Restricted plaintext UDP commands to loopback. Network deployments moving from 0.1.0 need credentials, the secure commands and TCP firewall access.
+* Added binary stdin, independent TLS interoperability tests, dependency auditing, cross-platform release checks, checksummed packages and a credential provisioning guide.
+
 ## 0.1.0 · 2026-12-02
 
 * Added the version 1 binary envelope, a 1200-byte frame cap and strict decoding. Registered 14 operation codes and implemented MESSAGE delivery.
