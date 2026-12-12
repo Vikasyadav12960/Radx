@@ -1,8 +1,10 @@
 [package]
 name = "radx"
-version = "0.1.0"
+version = "0.2.0-rc.1"
 edition = "2024"
 description = "Offline peer-to-peer messaging over local network transports"
 license = "MIT"
+repository = "https://github.com/Vikasyadav12960/Radx"
 
 [dependencies]
+rustls = { version = "0.23", default-features = false, features = ["std", "ring"] }
