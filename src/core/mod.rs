@@ -27,34 +27,12 @@ impl<T: Transport> Node<T> {
 
     /// Success means local submission. UDP provides no receipt from the peer.
     pub fn send(&self, to: &T::Address, receiver: NonZeroU64, payload: &[u8]) -> io::Result<u64> {
-        if payload.len() > crate::protocol::MAX_PAYLOAD {
-            return Err(io::Error::new(
-                io::ErrorKind::InvalidInput,
-                "oversized message",
-            ));
-        }
-        let elapsed = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .map_err(io::Error::other)?;
-        // Best-effort correlation token for this plaintext profile.
-        let message_id = RandomState::new()
-            .hash_one((self.id, elapsed, std::process::id()))
-            .max(1);
-        let packet = Packet {
-            operation: Operation::Message,
-            sender: self.id.get(),
-            receiver: receiver.get(),
-            message_id,
-            sequence: 0,
-            timestamp_ms: elapsed.as_millis().try_into().map_err(io::Error::other)?,
-            ttl: 1,
-            payload: payload.to_vec(),
-        };
+        let packet = message(self.id, receiver, payload)?;
         let frame = packet
             .encode()
             .map_err(|e| io::Error::new(io::ErrorKind::InvalidInput, e))?;
         self.transport.transmit(to, &frame)?;
-        Ok(message_id)
+        Ok(packet.message_id)
     }
 
     /// Wait for an addressed MESSAGE, applying one deadline across discarded frames.
@@ -105,6 +83,31 @@ impl<T: Transport> Node<T> {
             return Ok((packet, source));
         }
     }
+}
+
+/// Construct a single addressed message for either transport profile.
+pub fn message(sender: NonZeroU64, receiver: NonZeroU64, payload: &[u8]) -> io::Result<Packet> {
+    if !(1..=crate::protocol::MAX_PAYLOAD).contains(&payload.len()) {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "message must contain 1..1152 bytes",
+        ));
+    }
+    let elapsed = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_err(io::Error::other)?;
+    Ok(Packet {
+        operation: Operation::Message,
+        sender: sender.get(),
+        receiver: receiver.get(),
+        message_id: RandomState::new()
+            .hash_one((sender, elapsed, std::process::id()))
+            .max(1),
+        sequence: 0,
+        timestamp_ms: elapsed.as_millis().try_into().map_err(io::Error::other)?,
+        ttl: 1,
+        payload: payload.to_vec(),
+    })
 }
 
 #[cfg(test)]
