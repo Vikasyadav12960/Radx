@@ -1,13 +1,42 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'">
-<title>RADX Notices</title><link rel="stylesheet" href="notices.css"><script src="notices.js" defer></script></head>
-<body><main><header><strong>RADX</strong><span>Campus notices</span></header>
-<h1>Nearby notices</h1><section><h2>Connect two phones</h2>
-<p>Choose Share on one phone and Find on the other. Compare the pairing code on both screens.</p>
-<p role="status" id="status">Ready to connect</p><div class="actions">
-<button id="share">Share nearby</button><button id="find">Find a phone</button><button id="stop" disabled>Disconnect</button></div></section>
-<section><h2><label for="notice">Write a notice</label></h2><textarea id="notice" rows="3" maxlength="1200" placeholder="What should the other person know?"></textarea>
-<button id="send" disabled>Send notice</button></section>
-<section><h2>Received this session</h2><p id="empty">No notices yet.</p><ul aria-live="polite" id="inbox"></ul></section></main></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'">
+  <title>RADX — Campus Notices</title>
+  <link rel="stylesheet" href="notices.css">
+  <script src="notices.js" defer></script>
+</head>
+<body>
+<main>
+  <header>
+    <strong>RADX</strong><span>Campus Notices</span>
+  </header>
+
+  <section>
+    <h2>Connect Two Phones</h2>
+    <p>Choose Share on one phone and Find on the other. Compare the pairing code on both screens.</p>
+    <p role="status" id="status">Ready to connect</p>
+    <div class="actions">
+      <button id="share">Share nearby</button>
+      <button id="find">Find a phone</button>
+      <button id="stop" disabled>Disconnect</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Write a Notice</h2>
+    <label for="notice">Write a notice</label>
+    <textarea id="notice" rows="3" maxlength="1200" placeholder="What should the other person know?"></textarea>
+    <button id="send" disabled>Send notice</button>
+  </section>
+
+  <section>
+    <h2>Received this session</h2>
+    <p id="empty">No notices yet.</p>
+    <ul aria-live="polite" id="inbox"></ul>
+  </section>
+</main>
+</body>
+</html>
