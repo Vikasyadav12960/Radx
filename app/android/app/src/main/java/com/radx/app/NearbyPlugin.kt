@@ -121,8 +121,8 @@ class NearbyPlugin : Plugin() {
                 peer = id
                 cancelTimeout()
                 main.postDelayed(timeout, 60000)
-                val digits = info.authenticationDigits
-                if (digits == null || !digits.matches(Regex("[0-9]{4}"))) {
+                val digits = info.authenticationDigits.orEmpty()
+                if (!digits.matches(Regex("[0-9]{4}"))) {
                     finish("Could not verify the pairing code.")
                     return
                 }

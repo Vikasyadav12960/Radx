@@ -303,9 +303,25 @@
     });
   }
 
+  // Re-rendering replaces the textarea node, so carry focus and caret across it.
+  function captureFocus(id) {
+    var el = document.getElementById(id);
+    if (!el || document.activeElement !== el) return null;
+    return { id: id, start: el.selectionStart, end: el.selectionEnd };
+  }
+
+  function restoreFocus(focus) {
+    if (!focus) return;
+    var el = document.getElementById(focus.id);
+    if (!el) return;
+    el.focus();
+    try { el.setSelectionRange(focus.start, focus.end); } catch (e) { /* not a text control */ }
+  }
+
   function renderA() {
     var el = document.getElementById('screen-a');
     keepDraft('notice-text');
+    var focus = captureFocus('notice-text');
 
     if (!state.session) {
       el.innerHTML =
@@ -363,6 +379,7 @@
 
     el.innerHTML = html;
     restoreDraft('notice-text');
+    restoreFocus(focus);
 
     var uns = document.getElementById('unsigned');
     if (uns) {
@@ -380,6 +397,7 @@
       var text = box.value.trim();
       if (!text) { box.focus(); return; }
       state.drafts['notice-text'] = '';
+      box.value = '';
       sendNotice(text, state.unsigned);
     };
   }
@@ -387,6 +405,7 @@
   function renderB() {
     var el = document.getElementById('screen-b');
     keepDraft('reply-text');
+    var focus = captureFocus('reply-text');
 
     if (!state.joined) {
       el.innerHTML =
@@ -444,6 +463,7 @@
 
     el.innerHTML = html;
     restoreDraft('reply-text');
+    restoreFocus(focus);
 
     var send = document.getElementById('send-reply');
     send.onclick = function () {
@@ -451,6 +471,7 @@
       var text = box.value.trim();
       if (!text) { box.focus(); return; }
       state.drafts['reply-text'] = '';
+      box.value = '';
       sendReply(text);
     };
   }

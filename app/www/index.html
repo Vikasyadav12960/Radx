@@ -9,33 +9,40 @@
   <script src="notices.js" defer></script>
 </head>
 <body>
-<main>
-  <header>
-    <strong>RADX</strong><span>Campus Notices</span>
+<main class="app">
+  <header class="topbar">
+    <div class="brand"><strong>RADX</strong><span>Campus notices</span></div>
+    <button class="switch" id="theme" type="button" role="switch" aria-checked="false" aria-label="Dark theme">
+      <span class="switch-track" aria-hidden="true"><span class="switch-dot"></span></span>
+      <span class="switch-text" id="theme-label">Light</span>
+    </button>
   </header>
 
-  <section>
-    <h2>Connect Two Phones</h2>
-    <p>Choose Share on one phone and Find on the other. Compare the pairing code on both screens.</p>
-    <p role="status" id="status">Ready to connect</p>
+  <section class="card">
+    <p class="status" id="status" role="status">Starting…</p>
     <div class="actions">
-      <button id="share">Share nearby</button>
-      <button id="find">Find a phone</button>
-      <button id="stop" disabled>Disconnect</button>
+      <button class="btn btn--primary" id="share" type="button">Share nearby</button>
+      <button class="btn" id="find" type="button">Find a phone</button>
+      <button class="btn btn--quiet" id="stop" type="button" disabled>Disconnect</button>
+    </div>
+    <p class="hint">Share on one phone, find on the other, then match the four digits shown on both screens.</p>
+  </section>
+
+  <section class="card">
+    <label class="label" for="notice">Notice</label>
+    <textarea id="notice" rows="3" maxlength="1200" placeholder="What should the other person know?"></textarea>
+    <div class="composer-foot">
+      <span class="count" id="count">0 / 1200 bytes</span>
+      <button class="btn btn--primary" id="send" type="button" disabled>Send</button>
     </div>
   </section>
 
-  <section>
-    <h2>Write a Notice</h2>
-    <label for="notice">Write a notice</label>
-    <textarea id="notice" rows="3" maxlength="1200" placeholder="What should the other person know?"></textarea>
-    <button id="send" disabled>Send notice</button>
-  </section>
-
-  <section>
-    <h2>Received this session</h2>
-    <p id="empty">No notices yet.</p>
-    <ul aria-live="polite" id="inbox"></ul>
+  <section class="card">
+    <div class="card-head">
+      <h2>Notices</h2>
+      <span class="muted" id="empty">Nothing yet</span>
+    </div>
+    <ul class="inbox" id="inbox" aria-live="polite"></ul>
   </section>
 </main>
 </body>
