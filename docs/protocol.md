@@ -48,6 +48,14 @@ The fixture in [tests/protocol.rs](../tests/protocol.rs) specifies a complete fr
 68 69
 ```
 
-### Compatibility and security
+### UDP compatibility and security
 
-Version the wire format separately from the application. Incompatible field layouts or security semantics require a new negotiated profile or version. A future secure peer must explicitly require its secure profile and reject plaintext downgrade. The current message ID is a best-effort correlation value. Encryption, authenticated identity, cryptographic nonces and replay protection require the secure milestone.
+The envelope version is independent of the application version. The legacy UDP CLI accepts only loopback addresses. Its message ID is a best-effort correlation value. Local software can impersonate a UDP sender.
+
+### TLS stream profile
+
+The network CLI uses TCP with TLS 1.3, mutual certificate authentication and the required ALPN identifier `radx/1`. Both ends trust only the CA bundle loaded from their identity directory. The client verifies the server certificate for `node-<receiver>.radx.invalid`. The server validates the client certificate chain at handshake, then checks the certificate against `node-<sender>.radx.invalid` before delivering the message. No DNS lookup, application negotiation with UDP, or plaintext fallback occurs.
+
+Each direction carries one frame. A two-byte unsigned big-endian length prefixes the complete v1 envelope, including its header. Reject lengths outside 48–1200 before reading the frame. The request must be a MESSAGE with sequence zero, TTL one and the listener's receiver ID. The receiver writes and flushes the delivery event before sending an ACK with empty payload, swapped IDs, the original message ID, sequence zero and TTL one. Its timestamp echoes the request. A client accepts only a matching ACK on the same authenticated connection.
+
+Each new send opens a fresh connection. A sender that loses its receipt cannot determine whether delivery occurred. The CLI does not automatically retry. Re-submission creates a new message ID. The UDP duplicate cache is specific to that transport. TLS connections do not share application-level duplicate history.
